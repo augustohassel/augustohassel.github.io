@@ -1,97 +1,430 @@
 ---
-import Card from './Card.astro';
 import Badge from './Badge.astro';
-import Button from './Button.astro';
-import type { Project } from '../data/projects';
+import type { Project, ProjectIcon } from '../data/projects';
 import { getLocaleFromUrl, useTranslations, type Locale } from '../i18n';
 
 interface Props {
   project: Project;
   locale?: Locale;
+  layout?: 'app' | 'milestone' | 'row';
 }
 
-const { project, locale = getLocaleFromUrl(Astro.url) } = Astro.props;
+const { project, locale = getLocaleFromUrl(Astro.url), layout = 'app' } = Astro.props;
 const t = useTranslations(locale);
-const hasLinks = Boolean(project.links && project.links.length > 0);
+const demoLink = project.links?.find((l) => l.type === 'demo');
+const repoLink = project.links?.find((l) => l.type === 'github');
+const primaryLink = project.links?.[0];
+const primaryAppLink =
+  demoLink ?? (primaryLink && primaryLink.type !== 'github' ? primaryLink : undefined);
+
+const externalLinkPath =
+  'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14';
+
+const iconPaths: Record<ProjectIcon, string> = {
+  cocktail: 'M4 4h16l-6.5 7.5V19h3.5v1.5h-10V19h3.5v-7.5L4 4z',
+  swim: 'M3 16c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M3 20c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0M15 7a2 2 0 100-4 2 2 0 000 4zm-8 6l4-3 3 2 3-2',
+  body: 'M12 4a2 2 0 100 4 2 2 0 000-4zM6 10h12M9 10v10M15 10v10M9 15h6',
+  sliders: 'M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0M14 5v4M8 10v4M16 15v4',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  qr: 'M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 2h2v4h-2v-4zm4-2h2v6h-2v-6zm-4 0h2v1h-2v-1z',
+  chart: 'M4 19h16M6 15l4-4 3 3 5-6',
+  youtube: 'M10 9l5 3-5 3V9zm10 3c0 3.5-.4 5-1.2 5.8-.8.8-2.3 1.2-6.8 1.2s-6-.4-6.8-1.2C4.4 17 4 15.5 4 12s.4-5 1.2-5.8C6 5.4 7.5 5 12 5s6 .4 6.8 1.2c.8.8 1.2 2.3 1.2 5.8z',
+  package: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 9l8-4.5M12 12v9M12 12L4 7.5',
+  database: 'M12 5c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zm8 7c0 1.7-3.6 3-8 3s-8-1.3-8-3m16 4c0 1.7-3.6 3-8 3s-8-1.3-8-3V8M20 8v8',
+};
+
+const iconPath = iconPaths[project.icon] ?? iconPaths.package;
+const appLinkVisibleText = project.hostLabel ?? primaryAppLink?.label ?? '';
+const appLinkAriaLabel = primaryAppLink
+  ? `${appLinkVisibleText} — ${primaryAppLink.label}: ${project.title} (${t('projects.opensInNewTab')})`
+  : '';
 ---
 
-<Card variant="outlined" class="flex flex-col justify-between h-full space-y-5 transition-transform duration-200 hover:-translate-y-1">
-  <div class="space-y-3">
-    <!-- Encabezado de la tarjeta: Título y badge contextual -->
-    <div class="flex items-start justify-between gap-3 flex-wrap">
-      <h3 class="text-xl font-bold tracking-tight text-md-on-surface">
-        {project.title}
-      </h3>
+{layout === 'app' && (
+  <article
+    data-accent={project.accent}
+    class="project-card project-card--app m3-card relative overflow-hidden rounded-2xl bg-md-surface-container-low border border-md-outline-variant/40 flex flex-col justify-between h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-m3-2"
+  >
+    <!-- Banda superior de acento distintivo por app -->
+    <div class="project-accent-bar h-1 w-full" aria-hidden="true" />
 
-      {project.badge && (
-        <Badge variant={project.badge.variant ?? 'outline'} size="sm">
-          {project.badge.text}
-        </Badge>
+    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+      <div class="space-y-3">
+        <!-- Encabezado compacto con ícono de dominio + título -->
+        <div class="flex items-start gap-3">
+          <div
+            class="project-accent-icon w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d={iconPath} />
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <span class="project-accent-label text-[11px] font-semibold uppercase tracking-wider block">
+              {project.domainLabel}
+            </span>
+            <h4 class="text-lg font-bold tracking-tight text-md-on-surface leading-snug line-clamp-2">
+              {project.title}
+            </h4>
+          </div>
+        </div>
+
+        <!-- Descripción concisa -->
+        <p class="text-sm text-md-on-surface-variant leading-relaxed line-clamp-3">
+          {project.description}
+        </p>
+
+        <!-- Tags compactos (máximo 3 para evitar ruido visual) -->
+        <div class="flex flex-wrap gap-1.5" aria-label={t('projects.techAria', { title: project.title })}>
+          {project.tags.slice(0, 3).map((tag) => (
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-md-surface-container text-md-on-surface-variant font-medium">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- Footer compacto con enlace directo a la PWA + ícono GitHub -->
+      {(primaryAppLink || repoLink) && (
+        <div class="pt-3.5 border-t border-md-outline-variant/25 flex items-center justify-between gap-2">
+          {primaryAppLink && (
+            <a
+              href={primaryAppLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={appLinkAriaLabel}
+              class="inline-flex items-center gap-1.5 min-w-0 text-xs font-semibold text-md-primary hover:underline focus:outline-none focus:ring-2 focus:ring-md-primary rounded px-1 py-0.5"
+            >
+              <span class:list={['truncate', project.hostLabel && 'font-mono']}>
+                {appLinkVisibleText}
+              </span>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d={externalLinkPath} />
+              </svg>
+            </a>
+          )}
+
+          {repoLink && (
+            <a
+              href={repoLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${repoLink.label}: ${project.title} (${t('projects.opensInNewTab')})`}
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-md-surface-container text-md-on-surface-variant hover:text-md-on-surface hover:bg-md-surface-container-high transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-md-primary"
+            >
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
+              </svg>
+              <span>{repoLink.label}</span>
+            </a>
+          )}
+        </div>
       )}
     </div>
+  </article>
+)}
 
-    <!-- Descripción del proyecto -->
-    <p class="text-sm sm:text-base text-md-on-surface-variant leading-relaxed">
-      {project.description}
-    </p>
+{layout === 'milestone' && (
+  <article
+    data-accent={project.accent}
+    class="project-card project-card--milestone m3-card rounded-2xl bg-md-surface-container-low border border-md-outline-variant/40 border-l-4 p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:shadow-m3-1"
+  >
+    <div class="space-y-3">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-3">
+          <div
+            class="project-accent-icon w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d={iconPath} />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-lg font-bold tracking-tight text-md-on-surface leading-snug">
+              {project.title}
+            </h4>
+            <span class="text-xs text-md-on-surface-variant">{project.domainLabel}</span>
+          </div>
+        </div>
 
-    <!-- Tags tecnológicos -->
-    <div class="flex flex-wrap gap-1.5 pt-2" aria-label={t('projects.techAria', { title: project.title })}>
-      {project.tags.map((tag) => (
-        <Badge variant="surface" size="sm">
-          {tag}
-        </Badge>
-      ))}
+        {project.badge && (
+          <Badge variant={project.badge.variant ?? 'outline'} size="sm">
+            {project.badge.text}
+          </Badge>
+        )}
+      </div>
+
+      <p class="text-sm text-md-on-surface-variant leading-relaxed">
+        {project.description}
+      </p>
     </div>
-  </div>
 
-  <!-- Acciones y Enlaces Externos -->
-  <div class="pt-4 border-t border-md-outline-variant/20 flex flex-wrap items-center gap-2.5">
-    {hasLinks && project.links!.map((link) => {
-      const isDemo = link.type === 'demo';
-      const isGithub = link.type === 'github';
-      const isYoutube = link.type === 'youtube';
+    <div class="pt-3 border-t border-md-outline-variant/25 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5" aria-label={t('projects.techAria', { title: project.title })}>
+        {project.tags.slice(0, 3).map((tag) => (
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-md-surface-container text-md-on-surface-variant font-medium">
+            {tag}
+          </span>
+        ))}
+      </div>
 
-      return (
-        <Button
-          as="a"
-          href={link.url}
-          variant={isDemo ? 'filled' : 'tonal'}
-          size="sm"
+      {primaryLink ? (
+        <a
+          href={primaryLink.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${link.label}: ${project.title} (${t('projects.opensInNewTab')})`}
+          aria-label={`${primaryLink.label}: ${project.title} (${t('projects.opensInNewTab')})`}
+          class="inline-flex items-center gap-1 text-xs font-semibold text-md-primary hover:underline focus:outline-none focus:ring-2 focus:ring-md-primary rounded px-1 py-0.5"
         >
-          {isGithub && (
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
-            </svg>
-          )}
+          <span>{primaryLink.label}</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d={externalLinkPath} />
+          </svg>
+        </a>
+      ) : (
+        <span class="text-xs text-md-on-surface-variant/80 italic">
+          {t('projects.noRepo')}
+        </span>
+      )}
+    </div>
+  </article>
+)}
 
-          {isYoutube && (
-            <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-            </svg>
-          )}
-
-          {!isGithub && !isYoutube && (
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
-          )}
-
-          <span>{link.label}</span>
-        </Button>
-      );
-    })}
-
-    {!hasLinks && (
-      <span class="text-xs text-md-on-surface-variant/80 italic inline-flex items-center gap-1.5 py-1">
-        <svg class="w-4 h-4 text-md-on-surface-variant/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+{layout === 'row' && (
+  <article
+    data-accent={project.accent}
+    class="project-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-md-surface-container/60 transition-colors"
+  >
+    <div class="flex items-start gap-3.5 min-w-0">
+      <div
+        class="project-accent-icon w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5"
+        aria-hidden="true"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d={iconPath} />
         </svg>
-        {t('projects.noRepo')}
-      </span>
+      </div>
+
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h4 class="text-base font-bold text-md-on-surface leading-snug">
+            {project.title}
+          </h4>
+          <span class="project-accent-label text-[11px] font-semibold uppercase tracking-wider">
+            {project.domainLabel}
+          </span>
+        </div>
+        <p class="text-sm text-md-on-surface-variant leading-relaxed">
+          {project.description}
+        </p>
+      </div>
+    </div>
+
+    {primaryLink && (
+      <a
+        href={primaryLink.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${primaryLink.label}: ${project.title} (${t('projects.opensInNewTab')})`}
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-md-surface-container text-md-on-surface hover:text-md-primary border border-md-outline-variant/40 hover:border-md-primary/50 transition-colors shrink-0 self-start sm:self-center focus:outline-none focus:ring-2 focus:ring-md-primary"
+      >
+        <span>{primaryLink.label}</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d={externalLinkPath} />
+        </svg>
+      </a>
     )}
-  </div>
-</Card>
+  </article>
+)}
+
+<style>
+  /* Roles semánticos M3 y acentos cromáticos accesibles (WCAG 2.1 AA en modo claro, oscuro JS y oscuro No-JS) */
+  .project-card {
+    --proj-bar: var(--md-sys-color-primary);
+    --proj-icon-bg: var(--md-sys-color-primary-container);
+    --proj-icon-fg: var(--md-sys-color-on-primary-container);
+    --proj-icon-border: var(--md-sys-color-outline-variant);
+    --proj-label: var(--md-sys-color-primary);
+    --proj-hover-border: var(--md-sys-color-primary);
+  }
+
+  .project-card[data-accent='secondary'] {
+    --proj-bar: var(--md-sys-color-secondary);
+    --proj-icon-bg: var(--md-sys-color-secondary-container);
+    --proj-icon-fg: var(--md-sys-color-on-secondary-container);
+    --proj-label: var(--md-sys-color-secondary);
+    --proj-hover-border: var(--md-sys-color-secondary);
+  }
+
+  .project-card[data-accent='error'] {
+    --proj-bar: var(--md-sys-color-error);
+    --proj-icon-bg: var(--md-sys-color-error-container);
+    --proj-icon-fg: var(--md-sys-color-on-error-container);
+    --proj-label: var(--md-sys-color-error);
+    --proj-hover-border: var(--md-sys-color-error);
+  }
+
+  .project-card[data-accent='amber'] {
+    --proj-bar: #b45309;
+    --proj-icon-bg: rgba(217, 119, 6, 0.14);
+    --proj-icon-fg: #92400e;
+    --proj-icon-border: rgba(217, 119, 6, 0.28);
+    --proj-label: #92400e;
+    --proj-hover-border: rgba(217, 119, 6, 0.55);
+  }
+
+  .project-card[data-accent='sky'] {
+    --proj-bar: #0284c7;
+    --proj-icon-bg: rgba(14, 165, 233, 0.14);
+    --proj-icon-fg: #0369a1;
+    --proj-icon-border: rgba(14, 165, 233, 0.28);
+    --proj-label: #0369a1;
+    --proj-hover-border: rgba(14, 165, 233, 0.55);
+  }
+
+  .project-card[data-accent='emerald'] {
+    --proj-bar: #059669;
+    --proj-icon-bg: rgba(16, 185, 129, 0.14);
+    --proj-icon-fg: #047857;
+    --proj-icon-border: rgba(16, 185, 129, 0.28);
+    --proj-label: #047857;
+    --proj-hover-border: rgba(16, 185, 129, 0.55);
+  }
+
+  .project-card[data-accent='violet'] {
+    --proj-bar: #7c3aed;
+    --proj-icon-bg: rgba(139, 92, 246, 0.14);
+    --proj-icon-fg: #6d28d9;
+    --proj-icon-border: rgba(139, 92, 246, 0.28);
+    --proj-label: #6d28d9;
+    --proj-hover-border: rgba(139, 92, 246, 0.55);
+  }
+
+  .project-card[data-accent='rose'] {
+    --proj-bar: #e11d48;
+    --proj-icon-bg: rgba(244, 63, 94, 0.14);
+    --proj-icon-fg: #be123c;
+    --proj-icon-border: rgba(244, 63, 94, 0.28);
+    --proj-label: #be123c;
+    --proj-hover-border: rgba(244, 63, 94, 0.55);
+  }
+
+  /* Soporte de modo oscuro manual (.dark) */
+  :global(.dark) .project-card[data-accent='amber'] {
+    --proj-bar: #fbbf24;
+    --proj-icon-bg: rgba(251, 191, 36, 0.16);
+    --proj-icon-fg: #fcd34d;
+    --proj-icon-border: rgba(251, 191, 36, 0.3);
+    --proj-label: #fcd34d;
+    --proj-hover-border: rgba(251, 191, 36, 0.55);
+  }
+
+  :global(.dark) .project-card[data-accent='sky'] {
+    --proj-bar: #38bdf8;
+    --proj-icon-bg: rgba(56, 189, 248, 0.16);
+    --proj-icon-fg: #7dd3fc;
+    --proj-icon-border: rgba(56, 189, 248, 0.3);
+    --proj-label: #7dd3fc;
+    --proj-hover-border: rgba(56, 189, 248, 0.55);
+  }
+
+  :global(.dark) .project-card[data-accent='emerald'] {
+    --proj-bar: #34d399;
+    --proj-icon-bg: rgba(52, 211, 153, 0.16);
+    --proj-icon-fg: #6ee7b7;
+    --proj-icon-border: rgba(52, 211, 153, 0.3);
+    --proj-label: #6ee7b7;
+    --proj-hover-border: rgba(52, 211, 153, 0.55);
+  }
+
+  :global(.dark) .project-card[data-accent='violet'] {
+    --proj-bar: #a78bfa;
+    --proj-icon-bg: rgba(167, 139, 250, 0.16);
+    --proj-icon-fg: #c4b5fd;
+    --proj-icon-border: rgba(167, 139, 250, 0.3);
+    --proj-label: #c4b5fd;
+    --proj-hover-border: rgba(167, 139, 250, 0.55);
+  }
+
+  :global(.dark) .project-card[data-accent='rose'] {
+    --proj-bar: #fb7185;
+    --proj-icon-bg: rgba(251, 113, 133, 0.16);
+    --proj-icon-fg: #fda4af;
+    --proj-icon-border: rgba(251, 113, 133, 0.3);
+    --proj-label: #fda4af;
+    --proj-hover-border: rgba(251, 113, 133, 0.55);
+  }
+
+  /* Fallback No-JS para modo oscuro del sistema operativo */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(.light)) .project-card[data-accent='amber'] {
+      --proj-bar: #fbbf24;
+      --proj-icon-bg: rgba(251, 191, 36, 0.16);
+      --proj-icon-fg: #fcd34d;
+      --proj-icon-border: rgba(251, 191, 36, 0.3);
+      --proj-label: #fcd34d;
+      --proj-hover-border: rgba(251, 191, 36, 0.55);
+    }
+
+    :global(:root:not(.light)) .project-card[data-accent='sky'] {
+      --proj-bar: #38bdf8;
+      --proj-icon-bg: rgba(56, 189, 248, 0.16);
+      --proj-icon-fg: #7dd3fc;
+      --proj-icon-border: rgba(56, 189, 248, 0.3);
+      --proj-label: #7dd3fc;
+      --proj-hover-border: rgba(56, 189, 248, 0.55);
+    }
+
+    :global(:root:not(.light)) .project-card[data-accent='emerald'] {
+      --proj-bar: #34d399;
+      --proj-icon-bg: rgba(52, 211, 153, 0.16);
+      --proj-icon-fg: #6ee7b7;
+      --proj-icon-border: rgba(52, 211, 153, 0.3);
+      --proj-label: #6ee7b7;
+      --proj-hover-border: rgba(52, 211, 153, 0.55);
+    }
+
+    :global(:root:not(.light)) .project-card[data-accent='violet'] {
+      --proj-bar: #a78bfa;
+      --proj-icon-bg: rgba(167, 139, 250, 0.16);
+      --proj-icon-fg: #c4b5fd;
+      --proj-icon-border: rgba(167, 139, 250, 0.3);
+      --proj-label: #c4b5fd;
+      --proj-hover-border: rgba(167, 139, 250, 0.55);
+    }
+
+    :global(:root:not(.light)) .project-card[data-accent='rose'] {
+      --proj-bar: #fb7185;
+      --proj-icon-bg: rgba(251, 113, 133, 0.16);
+      --proj-icon-fg: #fda4af;
+      --proj-icon-border: rgba(251, 113, 133, 0.3);
+      --proj-label: #fda4af;
+      --proj-hover-border: rgba(251, 113, 133, 0.55);
+    }
+  }
+
+  .project-accent-bar {
+    background-color: var(--proj-bar);
+  }
+
+  .project-accent-icon {
+    background-color: var(--proj-icon-bg);
+    color: var(--proj-icon-fg);
+    border-color: var(--proj-icon-border);
+  }
+
+  .project-accent-label {
+    color: var(--proj-label);
+  }
+
+  .project-card--app:hover {
+    border-color: var(--proj-hover-border);
+  }
+
+  .project-card--milestone {
+    border-left-color: var(--proj-bar);
+  }
+</style>
