@@ -3,12 +3,19 @@ title: "No se puede delegar el pensar: reflexiones construyendo nuestro toolkit 
 author: "Augusto Hassel"
 date: 2026-11-14T10:00:00-03:00
 featured: true
+image: "/img/blog/no-se-puede-delegar-cover.jpg"
 description: "Reflexiones sobre la automatización del día a día en el desarrollo, el impacto de los agentes en perfiles junior y senior, y los aprendizajes diseñando AgentToolkit."
 tags: ["Inteligencia Artificial", "Agentes", "Liderazgo", "Productividad", "Cultura de Ingeniería"]
 category: "Inteligencia Artificial"
 lang: "es"
 translationKey: "no-se-puede-delegar-el-pensar"
+series: "Construyendo un Toolkit de IA"
+seriesOrder: 1
 ---
+
+<p align="center" class="my-6">
+  <img src="/img/blog/no-se-puede-delegar-cover.jpg" alt="Ilustración editorial arquitectónica de un compás y prisma luminoso central guiando brazos modulares y perfiles humanos conectados" class="rounded-2xl shadow-lg max-w-full h-auto border border-md-outline-variant/30" />
+</p>
 
 Hace un tiempo empecé un camino que hoy ocupa una parte central de mis días: explorar cómo la inteligencia artificial puede transformar de raíz la forma en que trabajamos. 
 

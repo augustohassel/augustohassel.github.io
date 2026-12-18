@@ -2,8 +2,19 @@
 import BaseLayout from './BaseLayout.astro';
 import Badge from '../components/Badge.astro';
 import Button from '../components/Button.astro';
-import { formatDateLong, toISODateString } from '../utils/date';
+import { formatDateLong, formatDateShort, toISODateString } from '../utils/date';
 import { getLocaleFromUrl, getLocalizedPath, useTranslations, type Locale } from '../i18n';
+import {
+  getRssUrl,
+  getTagUrl,
+  type RelatedPostItem,
+  type SeriesNavigation,
+} from '../utils/blog';
+import {
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  normalizeSiteOrigin,
+} from '../utils/seo';
 
 interface Props {
   title: string;
@@ -16,6 +27,8 @@ interface Props {
   locale?: Locale;
   alternateUrls?: Partial<Record<Locale, string>>;
   hreflangUrls?: Partial<Record<Locale | 'x-default', string>>;
+  seriesNav?: SeriesNavigation | null;
+  relatedPosts?: RelatedPostItem[];
 }
 
 const detectedLocale = getLocaleFromUrl(Astro.url);
@@ -30,6 +43,8 @@ const {
   locale = detectedLocale,
   alternateUrls,
   hreflangUrls,
+  seriesNav = null,
+  relatedPosts = [],
 } = Astro.props;
 
 const t = useTranslations(locale);
@@ -37,6 +52,33 @@ const formattedDate = formatDateLong(date, locale);
 const isoDate = toISODateString(date);
 const homeUrl = getLocalizedPath('/', locale);
 const blogUrl = getLocalizedPath('/blog', locale);
+const rssUrl = getRssUrl(locale);
+
+const siteOrigin = normalizeSiteOrigin(Astro.site);
+const currentPath = Astro.url.pathname;
+
+const jsonLdNodes = [
+  buildBlogPostingSchema({
+    title,
+    description,
+    url: currentPath,
+    image,
+    datePublished: date,
+    author,
+    category,
+    tags,
+    locale,
+    siteOrigin,
+  }),
+  buildBreadcrumbSchema(
+    [
+      { name: t('nav.home'), url: homeUrl },
+      { name: t('nav.blog'), url: blogUrl },
+      { name: title, url: currentPath },
+    ],
+    siteOrigin
+  ),
+];
 ---
 
 <BaseLayout
@@ -44,12 +86,21 @@ const blogUrl = getLocalizedPath('/blog', locale);
   description={description}
   image={image}
   locale={locale}
+  ogType="article"
+  articlePublishedTime={isoDate}
+  articleAuthor={author}
+  articleSection={category}
+  articleTags={tags}
   alternateUrls={alternateUrls}
   hreflangUrls={hreflangUrls}
+  jsonLdNodes={jsonLdNodes}
 >
   <div class="max-w-3xl mx-auto py-4 sm:py-8">
     <!-- Migas de pan accesibles -->
-    <nav aria-label="Migas de pan" class="mb-6 sm:mb-8 text-sm text-md-on-surface-variant flex items-center gap-2 flex-wrap">
+    <nav
+      aria-label={t('blog.breadcrumbAria')}
+      class="mb-6 sm:mb-8 text-sm text-md-on-surface-variant flex items-center gap-2 flex-wrap"
+    >
       <a href={homeUrl} class="hover:text-md-primary transition-colors flex items-center gap-1">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -72,6 +123,11 @@ const blogUrl = getLocalizedPath('/blog', locale);
         <Badge variant={category === 'Archivo / R' ? 'secondary' : 'primary'} size="md">
           {category}
         </Badge>
+        {seriesNav && (
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-md-secondary-container text-md-on-secondary-container">
+            {t('blog.seriesBadge', { current: seriesNav.currentOrder, total: seriesNav.total })}
+          </span>
+        )}
         <time datetime={isoDate} class="text-xs sm:text-sm text-md-on-surface-variant">
           {formattedDate}
         </time>
@@ -92,9 +148,13 @@ const blogUrl = getLocalizedPath('/blog', locale);
       {tags.length > 0 && (
         <div class="flex flex-wrap items-center gap-2 pt-2">
           {tags.map((tag) => (
-            <span class="text-xs px-2.5 py-1 rounded-md bg-md-surface-container text-md-on-surface-variant border border-md-outline-variant/30 font-medium">
+            <a
+              href={getTagUrl(tag, locale)}
+              aria-label={t('blog.tagFilterAria', { tag })}
+              class="text-xs px-2.5 py-1 rounded-md bg-md-surface-container text-md-on-surface-variant border border-md-outline-variant/30 font-medium hover:border-md-primary/60 hover:text-md-primary transition-colors focus:outline-none focus:ring-2 focus:ring-md-primary"
+            >
               #{tag}
-            </span>
+            </a>
           ))}
         </div>
       )}
@@ -117,6 +177,154 @@ const blogUrl = getLocalizedPath('/blog', locale);
       <slot />
     </article>
 
+    <!-- Barra discreta de acciones del artículo (Copiar enlace + RSS) -->
+    <div class="mt-8 p-4 rounded-2xl bg-md-surface-container-low border border-md-outline-variant/30 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          id="copy-post-link-btn"
+          type="button"
+          data-copied-label={t('blog.linkCopied')}
+          data-default-label={t('blog.copyLink')}
+          aria-label={t('blog.copyLinkAria')}
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-md-surface-container text-md-on-surface border border-md-outline-variant/40 hover:border-md-primary/60 hover:text-md-primary transition-colors focus:outline-none focus:ring-2 focus:ring-md-primary"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <span id="copy-post-link-text">{t('blog.copyLink')}</span>
+        </button>
+        <span id="copy-post-link-status" role="status" aria-live="polite" class="sr-only"></span>
+      </div>
+
+      <a
+        href={rssUrl}
+        aria-label={t('rss.aria')}
+        class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-md-primary hover:underline px-2 py-1 rounded focus:outline-none focus:ring-2 focus:ring-md-primary"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 11a9 9 0 019 9M4 4a16 16 0 0116 16" />
+          <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+        </svg>
+        <span>{t('blog.rssSubscribe')}</span>
+      </a>
+    </div>
+
+    <!-- Navegación de Serie Editorial -->
+    {seriesNav && (
+      <section
+        aria-label={seriesNav.seriesName}
+        class="mt-10 p-6 rounded-3xl bg-md-surface-container-low border border-md-outline-variant/30 space-y-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-md-primary">
+              {t('blog.seriesBadge', { current: seriesNav.currentOrder, total: seriesNav.total })}
+            </p>
+            <h2 class="text-lg sm:text-xl font-bold text-md-on-surface mt-0.5">
+              {seriesNav.seriesName}
+            </h2>
+          </div>
+        </div>
+
+        <ol class="space-y-2">
+          {seriesNav.items.map((item) => (
+            <li class="flex items-start gap-2.5 text-sm">
+              <span
+                class:list={[
+                  'inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold shrink-0 mt-0.5',
+                  item.isCurrent
+                    ? 'bg-md-primary text-md-on-primary'
+                    : 'bg-md-surface-container text-md-on-surface-variant',
+                ]}
+              >
+                {item.order}
+              </span>
+              {item.isCurrent ? (
+                <span aria-current="page" class="font-semibold text-md-on-surface">
+                  {item.post.data.title}
+                </span>
+              ) : (
+                <a
+                  href={item.href}
+                  class="text-md-on-surface-variant hover:text-md-primary transition-colors hover:underline"
+                >
+                  {item.post.data.title}
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+
+        {(seriesNav.prev || seriesNav.next) && (
+          <div class="pt-4 border-t border-md-outline-variant/20 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {seriesNav.prev ? (
+              <a
+                href={seriesNav.prev.href}
+                class="p-3.5 rounded-2xl bg-md-surface-container hover:border-md-primary/60 border border-md-outline-variant/30 transition-colors group"
+              >
+                <span class="text-xs text-md-on-surface-variant block">← {t('blog.seriesPrevious')}</span>
+                <span class="text-sm font-semibold text-md-on-surface group-hover:text-md-primary transition-colors line-clamp-2 mt-1">
+                  {seriesNav.prev.post.data.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden sm:block" />
+            )}
+
+            {seriesNav.next && (
+              <a
+                href={seriesNav.next.href}
+                class="p-3.5 rounded-2xl bg-md-surface-container hover:border-md-primary/60 border border-md-outline-variant/30 transition-colors text-left sm:text-right group"
+              >
+                <span class="text-xs text-md-on-surface-variant block">{t('blog.seriesNext')} →</span>
+                <span class="text-sm font-semibold text-md-on-surface group-hover:text-md-primary transition-colors line-clamp-2 mt-1">
+                  {seriesNav.next.post.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+        )}
+      </section>
+    )}
+
+    <!-- Artículos Relacionados -->
+    {relatedPosts.length > 0 && (
+      <section aria-labelledby="related-posts-heading" class="mt-10 space-y-5">
+        <div>
+          <h2 id="related-posts-heading" class="text-xl sm:text-2xl font-bold tracking-tight text-md-on-surface">
+            {t('blog.relatedTitle')}
+          </h2>
+          <p class="text-sm text-md-on-surface-variant mt-1">
+            {t('blog.relatedSubtitle')}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {relatedPosts.map(({ post, href }) => (
+            <a
+              href={href}
+              class="flex flex-col justify-between p-4 rounded-2xl bg-md-surface-container-low border border-md-outline-variant/30 hover:border-md-primary/60 hover:shadow-m3-1 transition-all group"
+            >
+              <div class="space-y-2">
+                <span class="text-[11px] font-medium text-md-primary">
+                  {post.data.category}
+                </span>
+                <h3 class="text-sm font-bold text-md-on-surface group-hover:text-md-primary transition-colors leading-snug line-clamp-3">
+                  {post.data.title}
+                </h3>
+              </div>
+              <time
+                datetime={toISODateString(post.data.date)}
+                class="text-xs text-md-on-surface-variant mt-4 block"
+              >
+                {formatDateShort(post.data.date, locale)}
+              </time>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
     <!-- Pie del artículo con navegación de regreso -->
     <footer class="mt-12 pt-8 border-t border-md-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-4">
       <Button as="a" href={blogUrl} variant="tonal" class="w-full sm:w-auto">
@@ -137,6 +345,42 @@ const blogUrl = getLocalizedPath('/blog', locale);
       </a>
     </footer>
   </div>
+
+  <script is:inline>
+    // Acción discreta de copiar enlace del artículo
+    (function () {
+      const btn = document.getElementById('copy-post-link-btn');
+      const label = document.getElementById('copy-post-link-text');
+      const status = document.getElementById('copy-post-link-status');
+      if (!btn || !label) return;
+
+      let resetTimer = null;
+
+      btn.addEventListener('click', async () => {
+        const defaultLabel = btn.getAttribute('data-default-label') || 'Copiar enlace';
+        const copiedLabel = btn.getAttribute('data-copied-label') || '¡Enlace copiado!';
+        const url = window.location.href;
+
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) {
+            return;
+          }
+          await navigator.clipboard.writeText(url);
+
+          label.textContent = copiedLabel;
+          if (status) status.textContent = copiedLabel;
+
+          if (resetTimer) window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            label.textContent = defaultLabel;
+            if (status) status.textContent = '';
+          }, 2500);
+        } catch (_) {
+          // Fallback silencioso si el portapapeles está restringido
+        }
+      });
+    })();
+  </script>
 
   <script is:inline>
     // Renderizado dinámico y progresivo de diagramas Mermaid en artículos del blog
@@ -192,4 +436,3 @@ const blogUrl = getLocalizedPath('/blog', locale);
     }
   </script>
 </BaseLayout>
-

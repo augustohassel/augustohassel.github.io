@@ -6,97 +6,127 @@
 
 :root {
   color-scheme: light;
-  --md-sys-color-primary: #006a60;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #72f8e6;
-  --md-sys-color-on-primary-container: #00201c;
-  --md-sys-color-secondary: #4a635f;
-  --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #cce8e2;
-  --md-sys-color-on-secondary-container: #05201c;
-  --md-sys-color-tertiary: #456179;
-  --md-sys-color-on-tertiary: #ffffff;
-  --md-sys-color-tertiary-container: #cce5ff;
-  --md-sys-color-on-tertiary-container: #001e31;
-  --md-sys-color-surface: #fbfdfa;
-  --md-sys-color-on-surface: #191c1b;
-  --md-sys-color-surface-variant: #dae5e1;
-  --md-sys-color-on-surface-variant: #3f4946;
-  --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #f2f5f2;
-  --md-sys-color-surface-container: #ecefec;
-  --md-sys-color-surface-container-high: #e6e9e6;
-  --md-sys-color-surface-container-highest: #e0e4e1;
-  --md-sys-color-outline: #6f7976;
-  --md-sys-color-outline-variant: #bec9c5;
-  --md-sys-color-error: #ba1a1a;
-  --md-sys-color-on-error: #ffffff;
-  --md-sys-color-error-container: #ffdad6;
-  --md-sys-color-on-error-container: #410002;
+  /* Canales RGB para soporte nativo de modificadores de opacidad en Tailwind */
+  --md-sys-color-primary-rgb: 0 106 96;
+  --md-sys-color-on-primary-rgb: 255 255 255;
+  --md-sys-color-primary-container-rgb: 114 248 230;
+  --md-sys-color-on-primary-container-rgb: 0 32 28;
+  --md-sys-color-secondary-rgb: 74 99 95;
+  --md-sys-color-on-secondary-rgb: 255 255 255;
+  --md-sys-color-secondary-container-rgb: 204 232 226;
+  --md-sys-color-on-secondary-container-rgb: 5 32 28;
+  --md-sys-color-tertiary-rgb: 69 97 121;
+  --md-sys-color-on-tertiary-rgb: 255 255 255;
+  --md-sys-color-tertiary-container-rgb: 204 229 255;
+  --md-sys-color-on-tertiary-container-rgb: 0 30 49;
+  --md-sys-color-surface-rgb: 251 253 250;
+  --md-sys-color-on-surface-rgb: 25 28 27;
+  --md-sys-color-surface-variant-rgb: 218 229 225;
+  --md-sys-color-on-surface-variant-rgb: 63 73 70;
+  --md-sys-color-surface-container-lowest-rgb: 255 255 255;
+  --md-sys-color-surface-container-low-rgb: 242 245 242;
+  --md-sys-color-surface-container-rgb: 236 239 236;
+  --md-sys-color-surface-container-high-rgb: 230 233 230;
+  --md-sys-color-surface-container-highest-rgb: 224 228 225;
+  --md-sys-color-outline-rgb: 111 121 118;
+  --md-sys-color-outline-variant-rgb: 190 201 197;
+  --md-sys-color-error-rgb: 186 26 26;
+  --md-sys-color-on-error-rgb: 255 255 255;
+  --md-sys-color-error-container-rgb: 255 218 214;
+  --md-sys-color-on-error-container-rgb: 65 0 2;
+
+  /* Alias semánticos M3 directos para uso en CSS estándar */
+  --md-sys-color-primary: rgb(var(--md-sys-color-primary-rgb));
+  --md-sys-color-on-primary: rgb(var(--md-sys-color-on-primary-rgb));
+  --md-sys-color-primary-container: rgb(var(--md-sys-color-primary-container-rgb));
+  --md-sys-color-on-primary-container: rgb(var(--md-sys-color-on-primary-container-rgb));
+  --md-sys-color-secondary: rgb(var(--md-sys-color-secondary-rgb));
+  --md-sys-color-on-secondary: rgb(var(--md-sys-color-on-secondary-rgb));
+  --md-sys-color-secondary-container: rgb(var(--md-sys-color-secondary-container-rgb));
+  --md-sys-color-on-secondary-container: rgb(var(--md-sys-color-on-secondary-container-rgb));
+  --md-sys-color-tertiary: rgb(var(--md-sys-color-tertiary-rgb));
+  --md-sys-color-on-tertiary: rgb(var(--md-sys-color-on-tertiary-rgb));
+  --md-sys-color-tertiary-container: rgb(var(--md-sys-color-tertiary-container-rgb));
+  --md-sys-color-on-tertiary-container: rgb(var(--md-sys-color-on-tertiary-container-rgb));
+  --md-sys-color-surface: rgb(var(--md-sys-color-surface-rgb));
+  --md-sys-color-on-surface: rgb(var(--md-sys-color-on-surface-rgb));
+  --md-sys-color-surface-variant: rgb(var(--md-sys-color-surface-variant-rgb));
+  --md-sys-color-on-surface-variant: rgb(var(--md-sys-color-on-surface-variant-rgb));
+  --md-sys-color-surface-container-lowest: rgb(var(--md-sys-color-surface-container-lowest-rgb));
+  --md-sys-color-surface-container-low: rgb(var(--md-sys-color-surface-container-low-rgb));
+  --md-sys-color-surface-container: rgb(var(--md-sys-color-surface-container-rgb));
+  --md-sys-color-surface-container-high: rgb(var(--md-sys-color-surface-container-high-rgb));
+  --md-sys-color-surface-container-highest: rgb(var(--md-sys-color-surface-container-highest-rgb));
+  --md-sys-color-outline: rgb(var(--md-sys-color-outline-rgb));
+  --md-sys-color-outline-variant: rgb(var(--md-sys-color-outline-variant-rgb));
+  --md-sys-color-error: rgb(var(--md-sys-color-error-rgb));
+  --md-sys-color-on-error: rgb(var(--md-sys-color-on-error-rgb));
+  --md-sys-color-error-container: rgb(var(--md-sys-color-error-container-rgb));
+  --md-sys-color-on-error-container: rgb(var(--md-sys-color-on-error-container-rgb));
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
-    --md-sys-color-primary: #53dbca;
-    --md-sys-color-on-primary: #003731;
-    --md-sys-color-primary-container: #005048;
-    --md-sys-color-on-primary-container: #72f8e6;
-    --md-sys-color-secondary: #b1ccc6;
-    --md-sys-color-on-secondary: #1c3531;
-    --md-sys-color-secondary-container: #334b47;
-    --md-sys-color-on-secondary-container: #cce8e2;
-    --md-sys-color-tertiary: #adcae6;
-    --md-sys-color-on-tertiary: #153349;
-    --md-sys-color-tertiary-container: #2d4961;
-    --md-sys-color-on-tertiary-container: #cce5ff;
-    --md-sys-color-surface: #101413;
-    --md-sys-color-on-surface: #e0e3e1;
-    --md-sys-color-surface-variant: #3f4946;
-    --md-sys-color-on-surface-variant: #bec9c5;
-    --md-sys-color-surface-container-lowest: #0c0f0e;
-    --md-sys-color-surface-container-low: #191c1b;
-    --md-sys-color-surface-container: #1d201f;
-    --md-sys-color-surface-container-high: #272b2a;
-    --md-sys-color-surface-container-highest: #323635;
-    --md-sys-color-outline: #89938f;
-    --md-sys-color-outline-variant: #3f4946;
-    --md-sys-color-error: #ffb4ab;
-    --md-sys-color-on-error: #690005;
-    --md-sys-color-error-container: #93000a;
-    --md-sys-color-on-error-container: #ffdad6;
+    --md-sys-color-primary-rgb: 83 219 202;
+    --md-sys-color-on-primary-rgb: 0 55 49;
+    --md-sys-color-primary-container-rgb: 0 80 72;
+    --md-sys-color-on-primary-container-rgb: 114 248 230;
+    --md-sys-color-secondary-rgb: 177 204 198;
+    --md-sys-color-on-secondary-rgb: 28 53 49;
+    --md-sys-color-secondary-container-rgb: 51 75 71;
+    --md-sys-color-on-secondary-container-rgb: 204 232 226;
+    --md-sys-color-tertiary-rgb: 173 202 230;
+    --md-sys-color-on-tertiary-rgb: 21 51 73;
+    --md-sys-color-tertiary-container-rgb: 45 73 97;
+    --md-sys-color-on-tertiary-container-rgb: 204 229 255;
+    --md-sys-color-surface-rgb: 16 20 19;
+    --md-sys-color-on-surface-rgb: 224 227 225;
+    --md-sys-color-surface-variant-rgb: 63 73 70;
+    --md-sys-color-on-surface-variant-rgb: 190 201 197;
+    --md-sys-color-surface-container-lowest-rgb: 12 15 14;
+    --md-sys-color-surface-container-low-rgb: 25 28 27;
+    --md-sys-color-surface-container-rgb: 29 32 31;
+    --md-sys-color-surface-container-high-rgb: 39 43 42;
+    --md-sys-color-surface-container-highest-rgb: 50 54 53;
+    --md-sys-color-outline-rgb: 137 147 143;
+    --md-sys-color-outline-variant-rgb: 63 73 70;
+    --md-sys-color-error-rgb: 255 180 171;
+    --md-sys-color-on-error-rgb: 105 0 5;
+    --md-sys-color-error-container-rgb: 147 0 10;
+    --md-sys-color-on-error-container-rgb: 255 218 214;
   }
 }
 
-.dark {
+:root.dark {
   color-scheme: dark;
-  --md-sys-color-primary: #53dbca;
-  --md-sys-color-on-primary: #003731;
-  --md-sys-color-primary-container: #005048;
-  --md-sys-color-on-primary-container: #72f8e6;
-  --md-sys-color-secondary: #b1ccc6;
-  --md-sys-color-on-secondary: #1c3531;
-  --md-sys-color-secondary-container: #334b47;
-  --md-sys-color-on-secondary-container: #cce8e2;
-  --md-sys-color-tertiary: #adcae6;
-  --md-sys-color-on-tertiary: #153349;
-  --md-sys-color-tertiary-container: #2d4961;
-  --md-sys-color-on-tertiary-container: #cce5ff;
-  --md-sys-color-surface: #101413;
-  --md-sys-color-on-surface: #e0e3e1;
-  --md-sys-color-surface-variant: #3f4946;
-  --md-sys-color-on-surface-variant: #bec9c5;
-  --md-sys-color-surface-container-lowest: #0c0f0e;
-  --md-sys-color-surface-container-low: #191c1b;
-  --md-sys-color-surface-container: #1d201f;
-  --md-sys-color-surface-container-high: #272b2a;
-  --md-sys-color-surface-container-highest: #323635;
-  --md-sys-color-outline: #89938f;
-  --md-sys-color-outline-variant: #3f4946;
-  --md-sys-color-error: #ffb4ab;
-  --md-sys-color-on-error: #690005;
-  --md-sys-color-error-container: #93000a;
-  --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-primary-rgb: 83 219 202;
+  --md-sys-color-on-primary-rgb: 0 55 49;
+  --md-sys-color-primary-container-rgb: 0 80 72;
+  --md-sys-color-on-primary-container-rgb: 114 248 230;
+  --md-sys-color-secondary-rgb: 177 204 198;
+  --md-sys-color-on-secondary-rgb: 28 53 49;
+  --md-sys-color-secondary-container-rgb: 51 75 71;
+  --md-sys-color-on-secondary-container-rgb: 204 232 226;
+  --md-sys-color-tertiary-rgb: 173 202 230;
+  --md-sys-color-on-tertiary-rgb: 21 51 73;
+  --md-sys-color-tertiary-container-rgb: 45 73 97;
+  --md-sys-color-on-tertiary-container-rgb: 204 229 255;
+  --md-sys-color-surface-rgb: 16 20 19;
+  --md-sys-color-on-surface-rgb: 224 227 225;
+  --md-sys-color-surface-variant-rgb: 63 73 70;
+  --md-sys-color-on-surface-variant-rgb: 190 201 197;
+  --md-sys-color-surface-container-lowest-rgb: 12 15 14;
+  --md-sys-color-surface-container-low-rgb: 25 28 27;
+  --md-sys-color-surface-container-rgb: 29 32 31;
+  --md-sys-color-surface-container-high-rgb: 39 43 42;
+  --md-sys-color-surface-container-highest-rgb: 50 54 53;
+  --md-sys-color-outline-rgb: 137 147 143;
+  --md-sys-color-outline-variant-rgb: 63 73 70;
+  --md-sys-color-error-rgb: 255 180 171;
+  --md-sys-color-on-error-rgb: 105 0 5;
+  --md-sys-color-error-container-rgb: 147 0 10;
+  --md-sys-color-on-error-container-rgb: 255 218 214;
 }
 
 @layer base {
@@ -133,8 +163,7 @@
   }
 
   .prose-m3 h2 {
-    @apply text-2xl sm:text-3xl font-bold text-md-on-surface mt-10 mb-4 border-b pb-2.5 tracking-tight;
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+    @apply text-2xl sm:text-3xl font-bold text-md-on-surface mt-10 mb-4 border-b border-md-outline-variant/30 pb-2.5 tracking-tight;
   }
 
   .prose-m3 h3 {
@@ -174,32 +203,26 @@
   }
 
   .prose-m3 table {
-    @apply w-full text-left border-collapse my-6 text-sm overflow-hidden rounded-xl border;
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+    @apply w-full text-left border-collapse my-6 text-sm overflow-hidden rounded-xl border border-md-outline-variant/30;
   }
 
   .prose-m3 th {
-    @apply border-b-2 py-3 px-4 font-semibold text-md-on-surface bg-md-surface-container;
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 40%, transparent);
+    @apply border-b-2 border-md-outline-variant/40 py-3 px-4 font-semibold text-md-on-surface bg-md-surface-container;
   }
 
   .prose-m3 td {
-    @apply border-b py-2.5 px-4 text-md-on-surface-variant bg-md-surface-container-low;
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 20%, transparent);
+    @apply border-b border-md-outline-variant/20 py-2.5 px-4 text-md-on-surface-variant bg-md-surface-container-low;
   }
 
   .prose-m3 pre.astro-code {
-    @apply p-4 sm:p-5 rounded-2xl overflow-x-auto text-sm my-6 border font-mono shadow-sm;
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+    @apply p-4 sm:p-5 rounded-2xl overflow-x-auto text-sm my-6 border border-md-outline-variant/30 font-mono shadow-sm;
   }
 
   .prose-m3 code:not(pre code) {
-    @apply px-1.5 py-0.5 rounded-md bg-md-surface-container text-md-primary font-mono text-sm font-medium border;
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+    @apply px-1.5 py-0.5 rounded-md bg-md-surface-container text-md-primary font-mono text-sm font-medium border border-md-outline-variant/30;
   }
 
   .prose-m3 hr {
-    @apply border-t my-8;
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+    @apply border-t border-md-outline-variant/30 my-8;
   }
 }

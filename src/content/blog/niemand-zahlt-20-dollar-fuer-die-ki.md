@@ -9,6 +9,8 @@ tags: ["Künstliche Intelligenz", "KI-Agenten", "Architektur", "Evals", "Softwar
 category: "Künstliche Intelligenz"
 lang: "de"
 translationKey: "nadie-paga-20-usd-por-la-ia"
+series: "Ein KI-Toolkit bauen"
+seriesOrder: 2
 ---
 
 <p align="center" class="my-6">

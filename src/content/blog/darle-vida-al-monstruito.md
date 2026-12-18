@@ -9,6 +9,8 @@ tags: ["Inteligencia Artificial", "Agentes", "Self-Improving Agents", "Evals", "
 category: "Inteligencia Artificial"
 lang: "es"
 translationKey: "darle-vida-al-monstruito"
+series: "Construyendo un Toolkit de IA"
+seriesOrder: 3
 ---
 
 <p align="center" class="my-6">

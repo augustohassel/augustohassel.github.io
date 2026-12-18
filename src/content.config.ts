@@ -14,6 +14,8 @@ const blog = defineCollection({
     featured: z.boolean().default(false),
     lang: z.enum(['es', 'en', 'de']).default('es'),
     translationKey: z.string().optional(),
+    series: z.string().optional(),
+    seriesOrder: z.number().int().positive().optional(),
   }),
 });
 

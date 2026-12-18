@@ -37,6 +37,8 @@ jobs:
         run: npm ci
 
       - name: Build site
+        env:
+          PUBLIC_GA_MEASUREMENT_ID: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.PUBLIC_GA_MEASUREMENT_ID || '' }}
         run: npm run build
 
       - name: Upload Pages artifact
