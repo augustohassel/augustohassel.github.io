@@ -3,12 +3,19 @@ title: "Denken kann nicht delegiert werden: Erkenntnisse beim Bau unseres KI-Too
 author: "Augusto Hassel"
 date: 2026-11-14T10:00:00-03:00
 featured: true
+image: "/img/blog/no-se-puede-delegar-cover.jpg"
 description: "Reflexionen über die Automatisierung des Entwickleralltags, den Einfluss von KI-Agenten auf Junior- und Senior-Entwickler und zentrale architektonische Lektionen aus AgentToolkit."
 tags: ["Künstliche Intelligenz", "KI-Agenten", "Führung", "Produktivität", "Engineering-Kultur"]
 category: "Künstliche Intelligenz"
 lang: "de"
 translationKey: "no-se-puede-delegar-el-pensar"
+series: "Ein KI-Toolkit bauen"
+seriesOrder: 1
 ---
+
+<p align="center" class="my-6">
+  <img src="/img/blog/no-se-puede-delegar-cover.jpg" alt="Redaktionelle Architektur-Illustration eines zentralen leuchtenden Kompasses und Prismas, die modulare Zeichenarme und verbundene menschliche Profile lenken" class="rounded-2xl shadow-lg max-w-full h-auto border border-md-outline-variant/30" />
+</p>
 
 Vor einiger Zeit habe ich einen Weg eingeschlagen, der heute einen zentralen Teil meines Alltags einnimmt: zu erforschen, wie künstliche Intelligenz die Art und Weise, wie wir Software entwickeln, von Grund auf verändern kann.
 

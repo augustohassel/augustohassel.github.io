@@ -9,6 +9,8 @@ tags: ["Inteligencia Artificial", "Agentes", "Arquitectura", "Evals", "Ingenier√
 category: "Inteligencia Artificial"
 lang: "es"
 translationKey: "nadie-paga-20-usd-por-la-ia"
+series: "Construyendo un Toolkit de IA"
+seriesOrder: 2
 ---
 
 <p align="center" class="my-6">

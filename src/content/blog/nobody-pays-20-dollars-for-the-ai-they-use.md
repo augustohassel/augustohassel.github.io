@@ -9,6 +9,8 @@ tags: ["Artificial Intelligence", "AI Agents", "Architecture", "Evals", "Softwar
 category: "Artificial Intelligence"
 lang: "en"
 translationKey: "nadie-paga-20-usd-por-la-ia"
+series: "Building an AI Toolkit"
+seriesOrder: 2
 ---
 
 <p align="center" class="my-6">
