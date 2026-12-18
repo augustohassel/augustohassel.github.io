@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const distDir = path.resolve('dist');
+const SITE_ORIGIN = 'https://www.hasselpunk.com';
 
 if (!fs.existsSync(distDir)) {
   console.error(`Error: Directory dist not found at ${distDir}`);
@@ -22,15 +23,108 @@ function getAllHtmlFiles(dir) {
   return results;
 }
 
-const htmlFiles = getAllHtmlFiles(distDir);
+const requiredArtifacts = [
+  'CNAME',
+  'robots.txt',
+  'llms.txt',
+  'sitemap-index.xml',
+  'rss.xml',
+  path.join('en', 'rss.xml'),
+  path.join('de', 'rss.xml'),
+];
+
 let hasErrors = false;
 let linksChecked = 0;
+let ogMetaChecked = 0;
+
+for (const artifact of requiredArtifacts) {
+  const artifactPath = path.join(distDir, artifact);
+  if (!fs.existsSync(artifactPath)) {
+    console.error(`✖ Missing required build artifact in dist/: "${artifact}"`);
+    hasErrors = true;
+    continue;
+  }
+  const stats = fs.statSync(artifactPath);
+  if (!stats.isFile() || stats.size === 0) {
+    console.error(`✖ Required build artifact is empty in dist/: "${artifact}"`);
+    hasErrors = true;
+  }
+}
+
+function resolveExistingTarget(basePath) {
+  return (
+    fs.existsSync(basePath) ||
+    fs.existsSync(`${basePath}.html`) ||
+    fs.existsSync(path.join(basePath, 'index.html'))
+  );
+}
+
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function extractMetaContent(html, attrName, metaKey) {
+  const escapedKey = metaKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const firstOrder = new RegExp(
+    `<meta\\s+[^>]*${attrName}=["']${escapedKey}["'][^>]*content=["']([^"']+)["'][^>]*>`,
+    'i'
+  );
+  const reverseOrder = new RegExp(
+    `<meta\\s+[^>]*content=["']([^"']+)["'][^>]*${attrName}=["']${escapedKey}["'][^>]*>`,
+    'i'
+  );
+  return html.match(firstOrder)?.[1] ?? html.match(reverseOrder)?.[1] ?? null;
+}
+
+function checkImageMeta(html, relativeHtmlPath, attrName, metaKey) {
+  const value = extractMetaContent(html, attrName, metaKey)?.trim();
+  if (!value) {
+    console.error(`✖ Missing ${attrName}="${metaKey}" meta tag in ${relativeHtmlPath}`);
+    hasErrors = true;
+    return;
+  }
+
+  ogMetaChecked++;
+
+  if (!value.startsWith('https://') || /\s/.test(value)) {
+    console.error(
+      `✖ Invalid ${metaKey} in ${relativeHtmlPath}: "${value}" (must be a valid absolute https:// URL without unencoded spaces)`
+    );
+    hasErrors = true;
+    return;
+  }
+
+  try {
+    const parsed = new URL(value);
+    if (parsed.origin === SITE_ORIGIN) {
+      const decodedPath = safeDecode(parsed.pathname);
+      const exists =
+        resolveExistingTarget(path.join(distDir, parsed.pathname)) ||
+        resolveExistingTarget(path.join(distDir, decodedPath));
+      if (!exists) {
+        console.error(
+          `✖ Broken ${metaKey} asset in ${relativeHtmlPath}: "${value}" -> Target not found in dist/`
+        );
+        hasErrors = true;
+      }
+    }
+  } catch {
+    console.error(`✖ Malformed ${metaKey} URL in ${relativeHtmlPath}: "${value}"`);
+    hasErrors = true;
+  }
+}
+
+const htmlFiles = getAllHtmlFiles(distDir);
 
 for (const filePath of htmlFiles) {
   const relativeHtmlPath = path.relative(distDir, filePath);
   const content = fs.readFileSync(filePath, 'utf-8');
 
-  // Match href and src attributes
+  // 1. Validate internal href and src attributes
   const linkRegex = /(?:href|src)=["']([^"']+)["']/g;
   let match;
 
@@ -58,20 +152,14 @@ for (const filePath of htmlFiles) {
     const cleanTarget = target.split('?')[0].split('#')[0];
     if (!cleanTarget) continue;
 
-    let targetPath;
-    if (cleanTarget.startsWith('/')) {
-      // Root-relative path
-      targetPath = path.join(distDir, cleanTarget);
-    } else {
-      // Relative to current html file's directory
-      targetPath = path.join(path.dirname(filePath), cleanTarget);
-    }
-
-    // Check if path exists directly, or as .html, or as /index.html
-    const exists =
-      fs.existsSync(targetPath) ||
-      fs.existsSync(`${targetPath}.html`) ||
-      fs.existsSync(path.join(targetPath, 'index.html'));
+    const decodedTarget = safeDecode(cleanTarget);
+    const candidates = decodedTarget === cleanTarget ? [cleanTarget] : [cleanTarget, decodedTarget];
+    const exists = candidates.some((candidate) => {
+      const targetPath = candidate.startsWith('/')
+        ? path.join(distDir, candidate)
+        : path.join(path.dirname(filePath), candidate);
+      return resolveExistingTarget(targetPath);
+    });
 
     if (!exists) {
       console.error(
@@ -80,11 +168,19 @@ for (const filePath of htmlFiles) {
       hasErrors = true;
     }
   }
+
+  // 2. Validate absolute og:image and twitter:image meta tags (and local asset existence)
+  checkImageMeta(content, relativeHtmlPath, 'property', 'og:image');
+  checkImageMeta(content, relativeHtmlPath, 'name', 'twitter:image');
 }
 
 if (hasErrors) {
-  console.error('\nBuild validation failed: One or more internal links or asset paths are broken.');
+  console.error(
+    '\nBuild validation failed: One or more internal links, required SEO/RSS artifacts, or OG/Twitter image tags failed verification.'
+  );
   process.exit(1);
 } else {
-  console.log(`✔ Verified ${linksChecked} internal links/assets across ${htmlFiles.length} HTML files without errors.`);
+  console.log(
+    `✔ Verified ${linksChecked} internal links/assets, ${requiredArtifacts.length} required SEO/RSS artifacts, and ${ogMetaChecked} absolute OG/Twitter image tags across ${htmlFiles.length} HTML files without errors.`
+  );
 }

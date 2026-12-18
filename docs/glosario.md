@@ -170,3 +170,36 @@ Este documento reúne las entidades, conceptos técnicos y jerga funcional del s
 - **Alcance / Propósito**: Soportar artículos traducidos con slugs semánticos propios enlazados mediante etiquetas SEO `hreflang` recíprocas, feeds multilingües con badges distintivos de idioma (`In Spanish only` / `Nur auf Spanisch`) para contenidos que solo existen en español, y resolución de fallback seguro en el selector de idioma hacia los índices respectivos evitando enlaces rotos (404) y preservando los slugs históricos en español (`/blog/<slug>/`).
 - **Lo que NO es**: No duplica entradas en los índices de idiomas secundarios ni altera los identificadores ni URLs de los artículos de archivo técnico de 2020.
 
+---
+
+### Visibilidad Técnica (SEO, Open Graph y JSON-LD)
+
+- **Definición**: Conjunto de metadatos semánticos, mapas de sitio (`sitemap-index.xml`, `robots.txt`), tarjetas de previsualización social (Open Graph y Twitter Cards con URLs absolutas codificadas) y grafos de datos estructurados Schema.org (`Person`, `WebSite`, `BlogPosting`, `BreadcrumbList`) emitidos en tiempo de compilación estática.
+- **Alcance / Propósito**: Facilitar el descubrimiento, la indexación multilingüe y la citación orgánica de HasselPunk en buscadores tradicionales, redes sociales y motores de respuesta basados en IA.
+- **Lo que NO es**: No depende de servicios externos de generación dinámica de imágenes en runtime ni altera las URLs históricas del blog.
+
+---
+
+### llms.txt
+
+- **Definición**: Documento de índice estructurado en texto plano / Markdown servido en `/llms.txt` y generado automáticamente en build con la identidad del autor, secciones principales y catálogo actualizado de artículos por idioma.
+- **Alcance / Propósito**: Ofrecer a crawlers y agentes de inteligencia artificial un punto de entrada conciso, determinista y siempre sincronizado con las publicaciones del sitio.
+- **Lo que NO es**: No reemplaza a `robots.txt` ni al sitemap XML estándar, sino que los complementa para consumo por modelos de lenguaje.
+
+---
+
+### Feeds RSS Multilingües
+
+- **Definición**: Canales de sindicación XML independientes por idioma (`/rss.xml` para español, `/en/rss.xml` para inglés y `/de/rss.xml` para alemán), filtrados estrictamente a los artículos nativos de cada idioma.
+- **Alcance / Propósito**: Permitir la suscripción directa desde lectores de feeds y habilitar flujos futuros de sindicación o distribución sin mezclar idiomas en un mismo canal.
+- **Lo que NO es**: No incluye artículos sin traducir de otros idiomas ni requiere un servidor dinámico para actualizarse.
+
+---
+
+### Consent Mode v2 Cookieless (GA4 Condicional)
+
+- **Definición**: Integración condicional de Google Analytics 4 activada únicamente en compilaciones de producción cuando existe una variable de entorno pública (`PUBLIC_GA_MEASUREMENT_ID`), inicializada por defecto con almacenamiento de cookies de analítica y publicidad denegado (`analytics_storage: 'denied'`, `ad_storage: 'denied'`).
+- **Alcance / Propósito**: Obtener métricas agregadas básicas de tráfico en producción preservando la privacidad de los visitantes, evitando banners invasivos de cookies (incluyendo audiencia europea en `/de/`) y garantizando cero scripts externos en entornos locales o Pull Requests.
+- **Lo que NO es**: No almacena cookies de seguimiento por defecto ni realiza perfilado publicitario.
+
+
