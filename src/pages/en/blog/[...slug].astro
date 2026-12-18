@@ -1,50 +1,14 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BlogPostLayout from '../../../layouts/BlogPostLayout.astro';
+import { buildPostStaticPaths } from '../../../utils/blog';
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('blog');
-  const enPosts = allPosts.filter((p) => p.data.lang === 'en');
-
-  return enPosts.map((post) => {
-    let alternateUrls: Record<'es' | 'en' | 'de', string> = {
-      es: '/blog/',
-      en: `/en/blog/${post.id}/`,
-      de: '/de/blog/',
-    };
-
-    let hreflangUrls: Partial<Record<'es' | 'en' | 'de' | 'x-default', string>> = {
-      en: `/en/blog/${post.id}/`,
-      'x-default': `/en/blog/${post.id}/`,
-    };
-
-    if (post.data.translationKey) {
-      const esPost = allPosts.find(
-        (p) => p.data.translationKey === post.data.translationKey && (p.data.lang ?? 'es') === 'es'
-      );
-      const dePost = allPosts.find(
-        (p) => p.data.translationKey === post.data.translationKey && p.data.lang === 'de'
-      );
-
-      if (esPost) {
-        alternateUrls.es = `/blog/${esPost.id}/`;
-        hreflangUrls.es = `/blog/${esPost.id}/`;
-        hreflangUrls['x-default'] = `/blog/${esPost.id}/`;
-      }
-      if (dePost) {
-        alternateUrls.de = `/de/blog/${dePost.id}/`;
-        hreflangUrls.de = `/de/blog/${dePost.id}/`;
-      }
-    }
-
-    return {
-      params: { slug: post.id },
-      props: { post, alternateUrls, hreflangUrls },
-    };
-  });
+  return buildPostStaticPaths(allPosts, 'en');
 }
 
-const { post, alternateUrls, hreflangUrls } = Astro.props;
+const { post, alternateUrls, hreflangUrls, seriesNav, relatedPosts } = Astro.props;
 const { Content } = await render(post);
 ---
 
@@ -59,7 +23,8 @@ const { Content } = await render(post);
   locale="en"
   alternateUrls={alternateUrls}
   hreflangUrls={hreflangUrls}
+  seriesNav={seriesNav}
+  relatedPosts={relatedPosts}
 >
   <Content />
 </BlogPostLayout>
-
