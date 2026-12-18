@@ -173,7 +173,7 @@ const gaMeasurementId = rawGaId && /^G-[A-Z0-9]+$/i.test(rawGaId) ? rawGaId : un
     <!-- Datos estructurados Schema.org (JSON-LD) -->
     <script type="application/ld+json" set:html={jsonLdScript} />
 
-    <!-- Google Analytics 4 condicional (Consent Mode v2 sin cookies por defecto) -->
+    <!-- Google Analytics 4 condicional (analítica habilitada, señales publicitarias denegadas) -->
     {gaMeasurementId && (
       <>
         <script is:inline define:vars={{ gaMeasurementId }}>
@@ -183,7 +183,7 @@ const gaMeasurementId = rawGaId && /^G-[A-Z0-9]+$/i.test(rawGaId) ? rawGaId : un
           }
           window.gtag = gtag;
           gtag('consent', 'default', {
-            analytics_storage: 'denied',
+            analytics_storage: 'granted',
             ad_storage: 'denied',
             ad_user_data: 'denied',
             ad_personalization: 'denied',
