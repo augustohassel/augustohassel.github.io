@@ -9,6 +9,8 @@ tags: ["Künstliche Intelligenz", "KI-Agenten", "Self-Improving Agents", "Evals"
 category: "Künstliche Intelligenz"
 lang: "de"
 translationKey: "darle-vida-al-monstruito"
+series: "Ein KI-Toolkit bauen"
+seriesOrder: 3
 ---
 
 <p align="center" class="my-6">

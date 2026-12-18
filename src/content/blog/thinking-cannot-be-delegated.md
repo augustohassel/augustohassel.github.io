@@ -3,12 +3,19 @@ title: "Thinking Cannot Be Delegated: Reflections on Building Our AI Toolkit"
 author: "Augusto Hassel"
 date: 2026-11-14T10:00:00-03:00
 featured: true
+image: "/img/blog/no-se-puede-delegar-cover.jpg"
 description: "Reflections on automating day-to-day software development, the impact of AI agents on junior and senior engineers, and key architectural lessons from AgentToolkit."
 tags: ["Artificial Intelligence", "AI Agents", "Leadership", "Productivity", "Engineering Culture"]
 category: "Artificial Intelligence"
 lang: "en"
 translationKey: "no-se-puede-delegar-el-pensar"
+series: "Building an AI Toolkit"
+seriesOrder: 1
 ---
+
+<p align="center" class="my-6">
+  <img src="/img/blog/no-se-puede-delegar-cover.jpg" alt="Editorial architectural illustration of a central luminous compass and prism guiding modular robotic drafting arms and connected human profiles" class="rounded-2xl shadow-lg max-w-full h-auto border border-md-outline-variant/30" />
+</p>
 
 Some time ago, I embarked on a journey that now occupies a central part of my days: exploring how artificial intelligence can fundamentally transform the way we build software.
 

@@ -1,7 +1,7 @@
 ---
 import Badge from './Badge.astro';
 import ProjectCard from './ProjectCard.astro';
-import { getProjectCategories, getProjects } from '../data/projects';
+import { getProjectCategories, getProjects, type ProjectCategory } from '../data/projects';
 import { getLocaleFromUrl, useTranslations, type Locale } from '../i18n';
 
 interface Props {
@@ -12,11 +12,30 @@ const { locale = getLocaleFromUrl(Astro.url) } = Astro.props;
 const t = useTranslations(locale);
 const projectCategories = getProjectCategories(locale);
 const projects = getProjects(locale);
+
+const categoryLayouts: Record<
+  ProjectCategory,
+  { layout: 'app' | 'milestone' | 'row'; containerClass: string }
+> = {
+  active: {
+    layout: 'app',
+    containerClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4',
+  },
+  startups: {
+    layout: 'milestone',
+    containerClass: 'grid grid-cols-1 md:grid-cols-2 gap-4',
+  },
+  historical: {
+    layout: 'row',
+    containerClass:
+      'm3-card rounded-2xl border border-md-outline-variant/40 bg-md-surface-container-low divide-y divide-md-outline-variant/25 overflow-hidden',
+  },
+};
 ---
 
-<section id="proyectos" class="scroll-mt-20 py-12 sm:py-16 space-y-16 border-t border-md-outline-variant/20">
+<section id="proyectos" class="scroll-mt-20 py-10 sm:py-14 space-y-10 border-t border-md-outline-variant/20">
   <!-- Encabezado Principal del Portfolio -->
-  <div class="space-y-4 max-w-3xl">
+  <div class="space-y-3 max-w-3xl">
     <div class="inline-flex items-center gap-2">
       <Badge variant="primary" size="md">
         {t('projects.badge')}
@@ -32,32 +51,34 @@ const projects = getProjects(locale);
     </p>
   </div>
 
-  <!-- Categorías Secuenciales Verticales -->
-  <div class="space-y-16">
+  <!-- Categorías con jerarquía y densidad diferenciada -->
+  <div class="space-y-10">
     {projectCategories.map((category) => {
       const categoryProjects = projects.filter((p) => p.category === category.id);
+      if (categoryProjects.length === 0) return null;
+
+      const { layout, containerClass } = categoryLayouts[category.id];
 
       return (
-        <div class="space-y-6">
-          <!-- Encabezado de la Categoría -->
-          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-md-outline-variant/30 pb-3">
+        <div class="space-y-4">
+          <!-- Encabezado compacto de la Categoría -->
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 border-b border-md-outline-variant/25 pb-2.5">
             <div>
-              <h3 class="text-2xl font-bold tracking-tight text-md-on-surface">
+              <h3 class="text-xl font-bold tracking-tight text-md-on-surface">
                 {category.title}
               </h3>
-              <p class="text-sm text-md-on-surface-variant mt-1">
+              <p class="text-sm text-md-on-surface-variant mt-0.5">
                 {category.description}
               </p>
             </div>
-            <span class="text-xs font-mono uppercase tracking-wider text-md-primary font-semibold shrink-0">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-md-primary font-semibold shrink-0">
               {category.badgeText}
             </span>
           </div>
 
-          <!-- Grilla de Tarjetas -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class={containerClass}>
             {categoryProjects.map((project) => (
-              <ProjectCard project={project} locale={locale} />
+              <ProjectCard project={project} locale={locale} layout={layout} />
             ))}
           </div>
         </div>

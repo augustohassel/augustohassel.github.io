@@ -3,14 +3,32 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getLocaleFromUrl, useTranslations, type Locale } from '../i18n';
+import { getRssUrl } from '../utils/blog';
+import {
+  DEFAULT_OG_IMAGE,
+  OG_LOCALE_MAP,
+  SITE_NAME,
+  buildJsonLdGraph,
+  buildPersonSchema,
+  buildWebSiteSchema,
+  normalizeSiteOrigin,
+  resolveAbsoluteUrl,
+  serializeJsonLd,
+} from '../utils/seo';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
   locale?: Locale;
+  ogType?: 'website' | 'article';
+  articlePublishedTime?: string;
+  articleAuthor?: string;
+  articleSection?: string;
+  articleTags?: string[];
   alternateUrls?: Partial<Record<Locale, string>>;
   hreflangUrls?: Partial<Record<Locale | 'x-default', string>>;
+  jsonLdNodes?: Record<string, unknown>[];
 }
 
 const detectedLocale = getLocaleFromUrl(Astro.url);
@@ -18,32 +36,40 @@ const {
   locale = detectedLocale,
   title,
   description,
-  image = "/img/hasselpunk-logo.jpeg",
+  image = DEFAULT_OG_IMAGE,
+  ogType = 'website',
+  articlePublishedTime,
+  articleAuthor,
+  articleSection,
+  articleTags = [],
   alternateUrls,
   hreflangUrls,
+  jsonLdNodes = [],
 } = Astro.props;
 
 const t = useTranslations(locale);
 const pageTitle = title || t('meta.defaultTitle');
 const pageDescription = description || t('meta.defaultDescription');
 
-const siteOrigin = (Astro.site ? Astro.site.href : 'https://www.hasselpunk.com').replace(/\/$/, '');
-const canonicalURL = new URL(Astro.url.pathname, siteOrigin);
+const siteOrigin = normalizeSiteOrigin(Astro.site);
+const canonicalURL = new URL(Astro.url.pathname, `${siteOrigin}/`);
+const ogImageUrl = resolveAbsoluteUrl(image, siteOrigin, DEFAULT_OG_IMAGE);
+const rssUrl = resolveAbsoluteUrl(getRssUrl(locale), siteOrigin, '/rss.xml');
 
 function toAbsoluteUrl(path: string): string {
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  const normalized = path.startsWith('/') ? path : `/${path}`;
-  return `${siteOrigin}${normalized}`;
+  return resolveAbsoluteUrl(path, siteOrigin, '/');
 }
 
 // Cálculo determinista de etiquetas hreflang recíprocas
 let computedHreflangs: { lang: string; url: string }[] = [];
 
 if (hreflangUrls) {
-  computedHreflangs = Object.entries(hreflangUrls).map(([lang, path]) => ({
-    lang,
-    url: toAbsoluteUrl(path),
-  }));
+  computedHreflangs = Object.entries(hreflangUrls)
+    .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0)
+    .map(([lang, path]) => ({
+      lang,
+      url: toAbsoluteUrl(path),
+    }));
 } else {
   const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
@@ -68,6 +94,22 @@ if (hreflangUrls) {
     ];
   }
 }
+
+const ogLocale = OG_LOCALE_MAP[locale];
+const ogAlternateLocales = computedHreflangs
+  .map(({ lang }) => lang)
+  .filter((lang): lang is Locale => lang in OG_LOCALE_MAP && lang !== locale)
+  .map((lang) => OG_LOCALE_MAP[lang]);
+
+const jsonLdGraph = buildJsonLdGraph([
+  buildPersonSchema(siteOrigin),
+  buildWebSiteSchema(t('meta.defaultDescription'), siteOrigin),
+  ...jsonLdNodes,
+]);
+const jsonLdScript = serializeJsonLd(jsonLdGraph);
+
+const rawGaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
+const gaMeasurementId = rawGaId && /^G-[A-Z0-9]+$/i.test(rawGaId) ? rawGaId : undefined;
 ---
 
 <!doctype html>
@@ -77,7 +119,14 @@ if (hreflangUrls) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="canonical" href={canonicalURL} />
+    <link rel="canonical" href={canonicalURL.href} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={t('rss.feedTitle')}
+      href={rssUrl}
+    />
 
     <!-- SEO hreflang para internacionalización recíproca -->
     {computedHreflangs.map(({ lang, url }) => (
@@ -88,20 +137,67 @@ if (hreflangUrls) {
     <meta name="description" content={pageDescription} />
 
     <!-- Open Graph / Redes Sociales -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={ogLocale} />
+    {ogAlternateLocales.map((altLocale) => (
+      <meta property="og:locale:alternate" content={altLocale} />
+    ))}
+    <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:image" content={image} />
+    <meta property="og:image" content={ogImageUrl} />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={pageTitle} />
-    <meta property="twitter:description" content={pageDescription} />
-    <meta property="twitter:image" content={image} />
+    {ogType === 'article' && articlePublishedTime && (
+      <meta property="article:published_time" content={articlePublishedTime} />
+    )}
+    {ogType === 'article' && articleAuthor && (
+      <meta property="article:author" content={articleAuthor} />
+    )}
+    {ogType === 'article' && articleSection && (
+      <meta property="article:section" content={articleSection} />
+    )}
+    {ogType === 'article' && articleTags.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalURL.href} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     <title>{pageTitle}</title>
+
+    <!-- Datos estructurados Schema.org (JSON-LD) -->
+    <script type="application/ld+json" set:html={jsonLdScript} />
+
+    <!-- Google Analytics 4 condicional (Consent Mode v2 sin cookies por defecto) -->
+    {gaMeasurementId && (
+      <>
+        <script is:inline define:vars={{ gaMeasurementId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          window.gtag = gtag;
+          gtag('consent', 'default', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+          });
+          gtag('js', new Date());
+          gtag('config', gaMeasurementId, { anonymize_ip: true });
+        </script>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+        ></script>
+      </>
+    )}
 
     <!-- Script Anti-FOUC con manejo seguro de localStorage y fallback prefers-color-scheme -->
     <script is:inline>

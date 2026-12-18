@@ -1,6 +1,7 @@
 ---
 import { socialLinks } from '../data/social';
-import { getLocaleFromUrl, useTranslations, type Locale } from '../i18n';
+import { getLocaleFromUrl, getLocalizedPath, useTranslations, type Locale } from '../i18n';
+import { getRssUrl } from '../utils/blog';
 
 interface Props {
   currentLocale?: Locale;
@@ -9,6 +10,7 @@ interface Props {
 const { currentLocale = getLocaleFromUrl(Astro.url) } = Astro.props;
 const t = useTranslations(currentLocale);
 const currentYear = new Date().getFullYear();
+const rssUrl = getRssUrl(currentLocale);
 ---
 
 <footer class="w-full mt-auto border-t border-md-outline-variant/30 bg-md-surface-container-low transition-colors">
@@ -23,18 +25,44 @@ const currentYear = new Date().getFullYear();
         </p>
       </div>
 
-      <div class="flex items-center gap-4">
-        {socialLinks.map((link) => (
-          <a
-            href={link.url}
-            target={link.url.startsWith('http') ? '_blank' : undefined}
-            rel={link.url.startsWith('http') ? 'me noopener noreferrer' : undefined}
-            class="text-sm font-medium text-md-on-surface-variant hover:text-md-primary transition-colors focus:outline-none focus:ring-2 focus:ring-md-primary rounded px-2 py-1"
-            aria-label={link.label}
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        {socialLinks.map((link) => {
+          const isExternal = link.url.startsWith('http');
+          const resolvedHref = isExternal ? link.url : getLocalizedPath(link.url, currentLocale);
+          const linkName = link.icon === 'email' ? t('nav.contact') : link.name;
+          const linkAria = link.icon === 'email' ? t('footer.contactAria') : link.label;
+
+          return (
+            <a
+              href={resolvedHref}
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'me noopener noreferrer' : undefined}
+              class="text-sm font-medium text-md-on-surface-variant hover:text-md-primary transition-colors focus:outline-none focus:ring-2 focus:ring-md-primary rounded px-2 py-1"
+              aria-label={linkAria}
+            >
+              {linkName}
+            </a>
+          );
+        })}
+
+        <a
+          href={rssUrl}
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-md-on-surface-variant hover:text-md-primary transition-colors focus:outline-none focus:ring-2 focus:ring-md-primary rounded px-2 py-1"
+          aria-label={t('rss.aria')}
+        >
+          <svg
+            class="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
           >
-            {link.name}
-          </a>
-        ))}
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 11a9 9 0 019 9M4 4a16 16 0 0116 16" />
+            <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+          <span>{t('rss.label')}</span>
+        </a>
       </div>
     </div>
 
