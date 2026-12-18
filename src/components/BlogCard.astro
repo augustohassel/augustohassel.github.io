@@ -10,9 +10,17 @@ interface Props {
   href: string;
   locale: Locale;
   isSpanishOnly?: boolean;
+  headingLevel?: 'h2' | 'h3';
 }
 
-const { post, href, locale, isSpanishOnly = false } = Astro.props;
+const {
+  post,
+  href,
+  locale,
+  isSpanishOnly = false,
+  headingLevel = 'h2',
+} = Astro.props;
+const HeadingTag = headingLevel;
 const t = useTranslations(locale);
 const formattedDate = formatDateShort(post.data.date, locale);
 const isoDate = toISODateString(post.data.date);
@@ -50,9 +58,9 @@ const isoDate = toISODateString(post.data.date);
       </div>
 
       <!-- Título -->
-      <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-md-on-surface group-hover:text-md-primary transition-colors leading-snug">
+      <HeadingTag class="text-xl sm:text-2xl font-bold tracking-tight text-md-on-surface group-hover:text-md-primary transition-colors leading-snug">
         {post.data.title}
-      </h2>
+      </HeadingTag>
 
       <!-- Descripción -->
       <p class="text-sm text-md-on-surface-variant leading-relaxed line-clamp-3">
