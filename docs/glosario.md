@@ -196,10 +196,10 @@ Este documento reúne las entidades, conceptos técnicos y jerga funcional del s
 
 ---
 
-### Consent Mode v2 Cookieless (GA4 Condicional)
+### Analítica Condicional GA4 (Consent Mode v2 sin Publicidad)
 
-- **Definición**: Integración condicional de Google Analytics 4 activada únicamente en compilaciones de producción cuando existe una variable de entorno pública (`PUBLIC_GA_MEASUREMENT_ID`), inicializada por defecto con almacenamiento de cookies de analítica y publicidad denegado (`analytics_storage: 'denied'`, `ad_storage: 'denied'`).
-- **Alcance / Propósito**: Obtener métricas agregadas básicas de tráfico en producción preservando la privacidad de los visitantes, evitando banners invasivos de cookies (incluyendo audiencia europea en `/de/`) y garantizando cero scripts externos en entornos locales o Pull Requests.
-- **Lo que NO es**: No almacena cookies de seguimiento por defecto ni realiza perfilado publicitario.
+- **Definición**: Integración condicional de Google Analytics 4 activada únicamente en compilaciones de producción (`master`) cuando existe una variable de entorno pública (`PUBLIC_GA_MEASUREMENT_ID`), inicializada con medición analítica habilitada (`analytics_storage: 'granted'`) y almacenamiento/señales publicitarias denegadas (`ad_storage: 'denied'`, `ad_user_data: 'denied'`, `ad_personalization: 'denied'`).
+- **Alcance / Propósito**: Obtener métricas reales y en tiempo real del tráfico y lectura de artículos en producción sin emitir perfilado ni cookies publicitarias, garantizando cero scripts externos en entornos locales o Pull Requests.
+- **Lo que NO es**: No habilita señales publicitarias, retargeting ni se ejecuta en builds de desarrollo o vistas previas de PR.
 
 
