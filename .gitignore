@@ -2,6 +2,9 @@
 dist/
 .astro/
 
+# Generated Reels / local video outputs
+reel-output/
+
 # Dependencies
 node_modules/
 .pnpm-store/
