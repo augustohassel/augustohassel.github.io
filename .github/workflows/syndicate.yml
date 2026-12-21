@@ -1,0 +1,57 @@
+name: Syndicate Blog Posts (Dev.to & Hashnode)
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'src/content/blog/**'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in dry-run mode without creating drafts'
+        type: boolean
+        required: false
+        default: true
+      slug:
+        description: 'Optional post slug to syndicate (e.g. skydive-paradigm-shift)'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'syndicate'
+  cancel-in-progress: false
+
+jobs:
+  syndicate:
+    name: Create Drafts on Dev.to & Hashnode
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run syndication script
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          HASHNODE_TOKEN: ${{ secrets.HASHNODE_TOKEN }}
+          HASHNODE_PUBLICATION_ID: ${{ secrets.HASHNODE_PUBLICATION_ID }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_SLUG: ${{ inputs.slug }}
+        run: |
+          ARGS=()
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          if [ -n "$INPUT_SLUG" ]; then
+            ARGS+=("--slug=$INPUT_SLUG")
+          fi
+          node scripts/syndicate.mjs "${ARGS[@]}"
