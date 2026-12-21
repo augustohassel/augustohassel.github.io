@@ -9,6 +9,7 @@ tags: ["Artificial Intelligence", "Skydive", "ChatGPT", "Productivity", "Dev Con
 category: "Artificial Intelligence"
 lang: "en"
 translationKey: "skydive-cambio-de-paradigma"
+syndicate: true
 ---
 
 <p align="center" class="my-6">

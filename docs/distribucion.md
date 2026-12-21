@@ -16,7 +16,7 @@ Guía operativa y checklist único para mantener la distribución orgánica del 
 
 ### Sindicación automatizada (borradores con `canonical_url`)
 - [x] **Dev.to**: perfil `@augustohassel` creado (sin seguimientos sugeridos) y secreto `DEVTO_API_KEY` guardado en GitHub Secrets.
-- [x] **Hashnode**: perfil `@augustohassel`, publicación `HasselPunk` en `hasselpunk.hashnode.dev`, y secretos `HASHNODE_TOKEN` + `HASHNODE_PUBLICATION_ID` guardados en GitHub Secrets.
+- [ ] **Hashnode** *(bloqueado en plan gratuito)*: perfil `@augustohassel`, publicación `HasselPunk` en `hasselpunk.hashnode.dev` y secretos cargados. **Nota (21/12/2026):** desde el 13/05/2026 Hashnode retiró el acceso gratuito a `https://gql.hashnode.com` (redirige `301` a `/announcements/graphql-api`); toda consulta o mutación requiere un plan **Hashnode Pro** en la publicación. Sin Pro, la publicación en Hashnode debe hacerse manualmente o desactivando los secrets de Hashnode.
 - [x] **Feeds RSS públicos verificados**: `/rss.xml` (ES), `/en/rss.xml` (EN) y `/de/rss.xml` (DE).
 
 ### Directorios y agregadores RSS
