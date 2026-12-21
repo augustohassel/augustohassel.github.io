@@ -273,7 +273,7 @@ async function createDevtoDraft(post, apiKey, secrets) {
     description: post.description,
     body_markdown: post.content,
     canonical_url: post.canonicalUrl,
-    published: false,
+    published: true,
     tags: sanitizeDevtoTags(post.tags),
   };
 
@@ -462,13 +462,13 @@ async function main() {
         }
         if (dryRun) {
           console.log(
-            `  [Dev.to][dry-run] Would create draft "${post.title}" (${post.canonicalUrl}).`
+            `  [Dev.to][dry-run] Would publish "${post.title}" (${post.canonicalUrl}).`
           );
           continue;
         }
         try {
           const ref = await createDevtoDraft(post, devtoKey, secrets);
-          console.log(`  [Dev.to] Created draft for "${post.slug}" (${ref}).`);
+          console.log(`  [Dev.to] Published "${post.slug}" (${ref}).`);
         } catch (err) {
           const msg = redactSecret(err?.message || String(err), secrets);
           console.error(`  ✖ [Dev.to] Failed "${post.slug}": ${msg}`);

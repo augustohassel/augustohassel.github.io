@@ -36,7 +36,7 @@ npm run build     # astro check + astro build + scripts/check-links.mjs
 
 ## Distribución Orgánica
 
-La sindicación hacia **Dev.to** y **Hashnode** es *opt-in* por artículo (`syndicate: true` en el frontmatter de posts en inglés) y siempre crea borradores (`published: false`) preservando `canonical_url` hacia `www.hasselpunk.com`.
+La sindicación hacia **Dev.to** es *opt-in* por artículo (`syndicate: true` en el frontmatter de posts en inglés) y publica directamente (`published: true`) preservando `canonical_url` hacia `www.hasselpunk.com`.
 
 - Script idempotente: `node scripts/syndicate.mjs --dry-run`
 - Workflows: [`.github/workflows/syndicate.yml`](.github/workflows/syndicate.yml) y [`.github/workflows/indexnow.yml`](.github/workflows/indexnow.yml)

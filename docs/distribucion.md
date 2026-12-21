@@ -41,9 +41,9 @@ La sindicación es estrictamente ***opt-in*** por post en inglés (`lang: "en"`)
    - Reescribe rutas relativas de imágenes y enlaces (tanto Markdown como HTML `<img src="/...">` / `<a href="/...">`) a URLs absolutas `https://www.hasselpunk.com/...`.
    - Asigna `canonical_url` apuntando a `https://www.hasselpunk.com/en/blog/<slug>/`.
    - Advierte si el post contiene bloques ```` ```mermaid ```` y agrega una nota enlazando a la versión interactiva original.
-   - Verifica idempotencia por `canonical_url` en Dev.to y Hashnode antes de crear nada.
-   - Crea únicamente **borradores** (`published: false` / `createDraft`).
-4. Revisar el formato en el panel de Dev.to y Hashnode y publicar manualmente.
+   - Verifica idempotencia por `canonical_url` en Dev.to antes de crear nada (y en Hashnode si sus secrets están configurados con plan Pro).
+   - En **Dev.to** publica directamente (`published: true`); en Hashnode (cuando haya Pro) crea borrador (`createDraft`).
+4. Para el primer post ya creado en borrador (`skydive-paradigm-shift`), publicarlo una vez desde el panel de Dev.to; los siguientes con `syndicate: true` se publicarán directamente.
 
 ### Higiene de secretos y claves
 - **Nunca** commitear tokens, API keys ni IDs privados en el repositorio ni imprimirlos en logs de CI.
