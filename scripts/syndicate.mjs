@@ -303,6 +303,7 @@ async function createDevtoDraft(post, apiKey, secrets) {
 async function hashnodeGraphQL(query, variables, token, secrets) {
   const res = await fetchWithTimeout(HASHNODE_GQL_ENDPOINT, {
     method: 'POST',
+    redirect: 'manual',
     headers: {
       Authorization: token,
       'Content-Type': 'application/json',
@@ -310,9 +311,27 @@ async function hashnodeGraphQL(query, variables, token, secrets) {
     body: JSON.stringify({ query, variables }),
   });
 
+  if (res.status >= 300 && res.status < 400) {
+    const location = res.headers.get('location') || '';
+    if (location.includes('/announcements/graphql-api')) {
+      throw new Error(
+        `Hashnode GraphQL API redirected (HTTP ${res.status} -> ${location}). Since May 13, 2026 Hashnode requires a Hashnode Pro plan on the publication to use gql.hashnode.com. Skipping Hashnode.`
+      );
+    }
+    throw new Error(`Hashnode GraphQL redirected unexpectedly (HTTP ${res.status} -> ${location})`);
+  }
+
   if (!res.ok) {
     const bodyText = redactSecret(await res.text().catch(() => ''), secrets).slice(0, 300);
     throw new Error(`Hashnode GraphQL HTTP ${res.status}: ${bodyText}`);
+  }
+
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    const bodyText = redactSecret(await res.text().catch(() => ''), secrets).slice(0, 120);
+    throw new Error(
+      `Hashnode GraphQL returned non-JSON response (Content-Type: ${contentType || 'unknown'}): ${bodyText}`
+    );
   }
 
   const payload = await res.json();
@@ -506,9 +525,7 @@ async function main() {
     for (const f of failures) {
       console.warn(`- [${f.platform}] ${f.slug}: ${f.error}`);
     }
-    if (!dryRun) {
-      process.exitCode = 1;
-    }
+    process.exitCode = 1;
   } else {
     console.log('\nSyndication finished cleanly.');
   }
