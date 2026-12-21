@@ -1,0 +1,88 @@
+name: Notify IndexNow
+
+on:
+  workflow_run:
+    workflows:
+      - 'Deploy to GitHub Pages'
+    branches:
+      - master
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    name: Ping IndexNow with Sitemap URLs
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit URLs to IndexNow
+        env:
+          SITE_HOST: www.hasselpunk.com
+          INDEXNOW_KEY: c94d08995c48923cfe9ef5620273a3ef
+        run: |
+          node -e '
+            const host = process.env.SITE_HOST;
+            const key = process.env.INDEXNOW_KEY;
+            const origin = `https://${host}`;
+
+            async function fetchText(url) {
+              const res = await fetch(url);
+              if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
+              return res.text();
+            }
+
+            async function collectUrls() {
+              try {
+                const indexXml = await fetchText(`${origin}/sitemap-index.xml`);
+                const sitemapUrls = [...indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+                const urls = new Set();
+
+                for (const smUrl of sitemapUrls) {
+                  const smXml = await fetchText(smUrl);
+                  for (const m of smXml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+                    urls.add(m[1].trim());
+                  }
+                }
+
+                if (urls.size > 0) return [...urls];
+              } catch (err) {
+                console.warn(`Sitemap fetch fallback triggered: ${err.message}`);
+              }
+
+              return [
+                `${origin}/`,
+                `${origin}/blog/`,
+                `${origin}/en/`,
+                `${origin}/en/blog/`,
+                `${origin}/de/`,
+                `${origin}/de/blog/`,
+              ];
+            }
+
+            (async () => {
+              const urlList = await collectUrls();
+              console.log(`Submitting ${urlList.length} URL(s) to IndexNow for ${host}...`);
+
+              const res = await fetch("https://api.indexnow.org/indexnow", {
+                method: "POST",
+                headers: { "Content-Type": "application/json; charset=utf-8" },
+                body: JSON.stringify({ host, key, urlList }),
+              });
+
+              const body = await res.text().catch(() => "");
+              if (res.status === 200 || res.status === 202) {
+                console.log(`✔ IndexNow accepted payload (HTTP ${res.status}).`);
+                return;
+              }
+
+              console.error(`✖ IndexNow rejected payload (HTTP ${res.status}): ${body.slice(0, 300)}`);
+              process.exit(1);
+            })().catch((err) => {
+              console.error(`✖ IndexNow request error: ${err.message}`);
+              process.exit(1);
+            });
+          '

@@ -16,6 +16,7 @@ const blog = defineCollection({
     translationKey: z.string().optional(),
     series: z.string().optional(),
     seriesOrder: z.number().int().positive().optional(),
+    syndicate: z.boolean().default(false),
   }),
 });
 
