@@ -36,7 +36,7 @@ npm run build     # astro check + astro build + scripts/check-links.mjs
 
 ### Dev Containers con Antigravity IDE (Windows)
 
-El proyecto incluye una receta portable en [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22 Bookworm, GitHub CLI, Astro, Tailwind CSS IntelliSense y Prettier) compatible tanto con **VS Code** como con **Antigravity IDE de escritorio** sin necesidad de instalar Node ni npm en el host.
+El proyecto incluye una receta portable en [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22 Bookworm, GitHub CLI, Astro, Tailwind CSS IntelliSense y Prettier) compatible tanto con **VS Code** como con **Antigravity IDE de escritorio** sin necesidad de instalar Node ni npm en el host. Si `GITHUB_PERSONAL_ACCESS_TOKEN` está definida en el entorno de Windows, se reenvía de forma opcional al contenedor para el MCP de GitHub (en clones limpios sin esa variable el arranque continúa normalmente).
 
 #### 1. Preparación única de `@devcontainers/cli` (PowerShell 7)
 
@@ -88,9 +88,17 @@ npm run dev       # Disponible en http://127.0.0.1:4321/ (/, /en/, /de/)
 - **Cerrar el servidor**: presionar `Ctrl+C` en la terminal integrada.
 - **Validar compilación**: ejecutar `npm run build` dentro del contenedor.
 
-#### 4. Reconstruir el contenedor sin caché
+#### 4. Recrear o reconstruir el contenedor
 
-Cerrar la ventana remota antes de reconstruir. El script pedirá escribir `REBUILD` para confirmar (cancelar conserva el contenedor intacto):
+Cerrar la ventana remota antes de recrear o reconstruir. En ambos casos el script pedirá escribir `REBUILD` para confirmar (cancelar conserva el contenedor intacto):
+
+- **Con caché de Docker** (recomendado tras cambios en `.devcontainer/devcontainer.json`, como `containerEnv` o puertos):
+
+```powershell
+.\scripts\windows\Open-DevContainer.ps1 -Project $PWD.Path -InstallExtensions -ApplyEditorSettings -Rebuild
+```
+
+- **Sin caché de Docker** (reconstrucción completa desde cero del `Dockerfile` y Features):
 
 ```powershell
 .\scripts\windows\Open-DevContainer.ps1 -Project $PWD.Path -InstallExtensions -ApplyEditorSettings -RebuildWithoutCache
