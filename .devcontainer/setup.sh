@@ -4,7 +4,7 @@ set -u
 echo "=== Inicializando entorno Devcontainer para HasselPunk ==="
 
 # Verificación de conectividad a Internet (Caso de falla / borde)
-echo "[1/3] Verificando conectividad a internet..."
+echo "[1/4] Verificando conectividad a internet..."
 if curl -s --connect-timeout 3 https://registry.npmjs.org > /dev/null 2>&1; then
     echo "✔ Conectividad confirmada con npm registry."
     ONLINE=true
@@ -15,7 +15,7 @@ else
 fi
 
 # Verificación e instalación de dependencias si package.json existe
-echo "[2/3] Verificando archivos de dependencias del proyecto..."
+echo "[2/4] Verificando archivos de dependencias del proyecto..."
 if [ -f "package.json" ]; then
     if [ "$ONLINE" = true ]; then
         echo "Instalando dependencias con npm install..."
@@ -30,7 +30,7 @@ else
 fi
 
 # Verificación e instalación idempotente de AgentToolkit (skills-personales) en volumen persistente
-echo "[3/3] Verificando plugin AgentToolkit (skills-personales)..."
+echo "[3/4] Verificando plugin AgentToolkit (skills-personales)..."
 PLUGINS_DIR="${ANTIGRAVITY_PLUGINS_DIR:-$HOME/.gemini/config/plugins}"
 PLUGIN_DIR="$PLUGINS_DIR/skills-personales"
 TOOLKIT_ZIP_URL="${AGENT_TOOLKIT_ZIP_URL:-https://github.com/augustohassel/AgentToolkit/releases/latest/download/skills-personales.zip}"
@@ -133,6 +133,36 @@ install_agent_toolkit() {
 }
 
 install_agent_toolkit
+
+# Configuración idempotente de git safe.directory para montajes desde Windows
+echo "[4/4] Verificando configuración de git safe.directory..."
+configure_git_safe_directory() {
+    if ! command -v git >/dev/null 2>&1; then
+        echo "⚠ git no está disponible; omitiendo configuración de safe.directory."
+        return 0
+    fi
+
+    local repo_dir
+    repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd -P)" || {
+        echo "⚠ No se pudo resolver el directorio raíz del repositorio; omitiendo safe.directory."
+        return 0
+    }
+
+    if git config --global --get-all safe.directory 2>/dev/null | sed 's:\(.\)/*$:\1:' | grep -Fxq "$repo_dir"; then
+        echo "✔ Repositorio ya registrado en git safe.directory ($repo_dir)."
+        return 0
+    fi
+
+    if git config --global --add safe.directory "$repo_dir" 2>/dev/null; then
+        echo "✔ Repositorio registrado en git safe.directory ($repo_dir)."
+    else
+        echo "⚠ No se pudo escribir ~/.gitconfig para safe.directory ($repo_dir); el entorno continúa activo."
+    fi
+
+    return 0
+}
+
+configure_git_safe_directory
 
 echo "=== Inicialización del Devcontainer finalizada con éxito ==="
 exit 0
