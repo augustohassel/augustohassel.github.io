@@ -4,7 +4,7 @@ set -u
 echo "=== Inicializando entorno Devcontainer para HasselPunk ==="
 
 # Verificación de conectividad a Internet (Caso de falla / borde)
-echo "[1/2] Verificando conectividad a internet..."
+echo "[1/3] Verificando conectividad a internet..."
 if curl -s --connect-timeout 3 https://registry.npmjs.org > /dev/null 2>&1; then
     echo "✔ Conectividad confirmada con npm registry."
     ONLINE=true
@@ -15,7 +15,7 @@ else
 fi
 
 # Verificación e instalación de dependencias si package.json existe
-echo "[2/2] Verificando archivos de dependencias del proyecto..."
+echo "[2/3] Verificando archivos de dependencias del proyecto..."
 if [ -f "package.json" ]; then
     if [ "$ONLINE" = true ]; then
         echo "Instalando dependencias con npm install..."
@@ -28,6 +28,111 @@ if [ -f "package.json" ]; then
 else
     echo "ℹ No se encontró package.json en el directorio del proyecto; omitiendo npm install."
 fi
+
+# Verificación e instalación idempotente de AgentToolkit (skills-personales) en volumen persistente
+echo "[3/3] Verificando plugin AgentToolkit (skills-personales)..."
+PLUGINS_DIR="${ANTIGRAVITY_PLUGINS_DIR:-$HOME/.gemini/config/plugins}"
+PLUGIN_DIR="$PLUGINS_DIR/skills-personales"
+TOOLKIT_ZIP_URL="${AGENT_TOOLKIT_ZIP_URL:-https://github.com/augustohassel/AgentToolkit/releases/latest/download/skills-personales.zip}"
+
+install_agent_toolkit() {
+    mkdir -p "$PLUGINS_DIR" 2>/dev/null || true
+    if [ ! -w "$PLUGINS_DIR" ] && command -v sudo >/dev/null 2>&1; then
+        sudo -n chown -R "$(id -u):$(id -g)" "$PLUGINS_DIR" 2>/dev/null || true
+    fi
+
+    if [ ! -w "$PLUGINS_DIR" ]; then
+        echo "⚠ No hay permisos de escritura en $PLUGINS_DIR; omitiendo instalación de AgentToolkit."
+        return 0
+    fi
+
+    if [ -L "$PLUGIN_DIR" ]; then
+        echo "✔ Plugin skills-personales detectado como enlace simbólico en $PLUGIN_DIR (modo desarrollo); se conserva intacto."
+        return 0
+    fi
+
+    if [ -f "$PLUGIN_DIR/plugin.json" ]; then
+        echo "✔ Plugin skills-personales ya instalado en $PLUGIN_DIR."
+        return 0
+    fi
+
+    if [ "${ONLINE:-true}" != true ]; then
+        echo "⚠ Modo offline: AgentToolkit no está instalado en $PLUGIN_DIR; se omite la descarga."
+        return 0
+    fi
+
+    # Subshell para aislar el lock (flock) y garantizar limpieza ante salida o señal (INT/TERM)
+    (
+        lock_file="$PLUGINS_DIR/.skills-personales.lock"
+        if command -v flock >/dev/null 2>&1; then
+            exec 9>"$lock_file"
+            if ! flock -w 30 9; then
+                echo "⚠ Timeout esperando bloqueo en $PLUGINS_DIR; omitiendo instalación de AgentToolkit."
+                exit 0
+            fi
+        fi
+
+        if [ -L "$PLUGIN_DIR" ]; then
+            echo "✔ Plugin skills-personales detectado como enlace simbólico en $PLUGIN_DIR; se conserva intacto."
+            exit 0
+        fi
+
+        if [ -f "$PLUGIN_DIR/plugin.json" ]; then
+            echo "✔ Plugin skills-personales ya estaba disponible en $PLUGIN_DIR."
+            exit 0
+        fi
+
+        stage_root="$(mktemp -d "$PLUGINS_DIR/.skills-personales.tmp.XXXXXX")" || {
+            echo "⚠ No se pudo crear directorio temporal en $PLUGINS_DIR para instalar AgentToolkit."
+            exit 0
+        }
+        trap 'rm -rf "$stage_root"' EXIT INT TERM
+
+        zip_path="$stage_root/skills-personales.zip"
+        extract_dir="$stage_root/extract"
+
+        echo "Descargando AgentToolkit desde GitHub Releases..."
+        if ! curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 5 --max-time 30 "$TOOLKIT_ZIP_URL" -o "$zip_path"; then
+            echo "⚠ No se pudo descargar AgentToolkit ($TOOLKIT_ZIP_URL); el entorno continúa activo."
+            exit 0
+        fi
+
+        mkdir -p "$extract_dir"
+        if command -v unzip >/dev/null 2>&1; then
+            if ! unzip -oq "$zip_path" -d "$extract_dir" < /dev/null; then
+                echo "⚠ Error al descomprimir skills-personales.zip; el entorno continúa activo."
+                exit 0
+            fi
+        elif command -v python3 >/dev/null 2>&1; then
+            if ! python3 -m zipfile -e "$zip_path" "$extract_dir"; then
+                echo "⚠ Error al descomprimir skills-personales.zip con python3; el entorno continúa activo."
+                exit 0
+            fi
+        else
+            echo "⚠ No se encontró unzip ni python3 para descomprimir AgentToolkit; el entorno continúa activo."
+            exit 0
+        fi
+
+        if [ -f "$extract_dir/plugin.json" ]; then
+            src_dir="$extract_dir"
+        elif [ -f "$extract_dir/skills-personales/plugin.json" ]; then
+            src_dir="$extract_dir/skills-personales"
+        else
+            echo "⚠ El paquete descargado no contiene plugin.json; se omite la instalación."
+            exit 0
+        fi
+
+        if rm -rf "$PLUGIN_DIR" && mv -T "$src_dir" "$PLUGIN_DIR"; then
+            echo "✔ AgentToolkit (skills-personales) instalado en $PLUGIN_DIR."
+        else
+            echo "⚠ Error al mover AgentToolkit hacia $PLUGIN_DIR; el entorno continúa activo."
+        fi
+    )
+
+    return 0
+}
+
+install_agent_toolkit
 
 echo "=== Inicialización del Devcontainer finalizada con éxito ==="
 exit 0

@@ -38,6 +38,8 @@ npm run build     # astro check + astro build + scripts/check-links.mjs
 
 El proyecto incluye una receta portable en [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22 Bookworm, GitHub CLI, Astro, Tailwind CSS IntelliSense y Prettier) compatible tanto con **VS Code** como con **Antigravity IDE de escritorio** sin necesidad de instalar Node ni npm en el host. Si `GITHUB_PERSONAL_ACCESS_TOKEN` está definida en el entorno de Windows (se recomienda un PAT *fine-grained* con permisos mínimos), se reenvía de forma opcional al contenedor para el MCP de GitHub (en clones limpios sin esa variable el arranque continúa normalmente; al agregarla o rotarla en Windows, recrear el contenedor con `-Rebuild`).
 
+Los plugins globales de Antigravity se montan en el volumen nombrado `antigravity-plugins` (`/home/node/.gemini/config/plugins`) y [`.devcontainer/setup.sh`](.devcontainer/setup.sh) instala automáticamente [AgentToolkit](https://github.com/augustohassel/AgentToolkit) (`skills-personales`) la primera vez que el volumen está vacío, conservándolo entre reconstrucciones y compartiéndolo con otros repositorios que monten el mismo volumen (si falló por estar offline, ejecutar `bash .devcontainer/setup.sh` dentro del contenedor al recuperar conexión).
+
 #### 1. Preparación única de `@devcontainers/cli` (PowerShell 7)
 
 Desde la raíz del repositorio en PowerShell 7 (la carpeta `/local/` está excluida de Git en `.gitignore`):
