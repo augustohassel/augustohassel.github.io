@@ -7,6 +7,9 @@
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
+  "containerEnv": {
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}"
+  },
   "runArgs": ["--publish=127.0.0.1:4321:4321"],
   "forwardPorts": [4321],
   "portsAttributes": {
