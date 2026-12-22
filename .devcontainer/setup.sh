@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Corregir permisos de .gemini generados por el bind mount de Docker (buenas prácticas de AgentToolkit)
-# Se utiliza sudo -n (no interactivo) para evitar bloqueos si no hay terminal interactiva
-sudo -n chown node:node /home/node/.gemini /home/node/.gemini/config 2>/dev/null || true
-
 set -u
 
 echo "=== Inicializando entorno Devcontainer para HasselPunk ==="
@@ -30,7 +26,7 @@ if [ -f "package.json" ]; then
         echo "⚠ Modo offline: Se detectó package.json pero no hay conexión; omitiendo npm install."
     fi
 else
-    echo "ℹ No se encontró package.json en este paso (el scaffolding de Astro se configurará en el Issue #3)."
+    echo "ℹ No se encontró package.json en el directorio del proyecto; omitiendo npm install."
 fi
 
 echo "=== Inicialización del Devcontainer finalizada con éxito ==="
