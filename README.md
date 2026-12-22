@@ -30,9 +30,77 @@ Otros artefactos de descubrimiento público:
 
 ```bash
 npm install
-npm run dev       # Servidor local en http://localhost:4321
+npm run dev       # Servidor local en http://localhost:4321 (detener con Ctrl+C)
 npm run build     # astro check + astro build + scripts/check-links.mjs
 ```
+
+### Dev Containers con Antigravity IDE (Windows)
+
+El proyecto incluye una receta portable en [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22 Bookworm, GitHub CLI, Astro, Tailwind CSS IntelliSense y Prettier) compatible tanto con **VS Code** como con **Antigravity IDE de escritorio** sin necesidad de instalar Node ni npm en el host.
+
+#### 1. Preparación única de `@devcontainers/cli` (PowerShell 7)
+
+Desde la raíz del repositorio en PowerShell 7 (la carpeta `/local/` está excluida de Git en `.gitignore`):
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$dir = Join-Path $PWD 'local/devcontainers-0.92.0'
+if (Test-Path $dir) { throw 'El destino ya existe.' }
+New-Item -ItemType Directory -Path $dir -Force | Out-Null
+$pkg = Join-Path $dir 'cli.tgz'
+Invoke-WebRequest 'https://registry.npmjs.org/@devcontainers/cli/-/cli-0.92.0.tgz' -OutFile $pkg
+$hash = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($pkg)))
+if ($hash -cne 'rk3jJsealrtyrS7gl3tRFamgWHY9NHGxBcrHbszrJtJuT0rpXPaM+/Ko9fc1uJAv+yhq/BODW/OZupCJd7+pCA==') { throw 'Paquete inesperado.' }
+tar.exe -xf $pkg -C $dir
+if ($LASTEXITCODE) { throw 'Fallo al extraer la CLI.' }
+```
+
+#### 2. Abrir el blog en Antigravity IDE
+
+Con **Docker Desktop** activo en modo Linux y el puerto `127.0.0.1:4321` libre:
+
+```powershell
+$proyecto = $PWD.Path
+$script = (Resolve-Path ./scripts/windows/Open-DevContainer.ps1).Path
+& $script -Project $proyecto -InstallExtensions -ApplyEditorSettings
+```
+
+Opcionalmente, crear un acceso directo en el Escritorio (paso manual):
+
+```powershell
+$destino = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Abrir Blog.lnk'
+if (Test-Path $destino) { throw 'Ya existe ese acceso directo.' }
+$atajo = (New-Object -ComObject WScript.Shell).CreateShortcut($destino)
+$atajo.TargetPath = Join-Path $PSHOME 'pwsh.exe'
+$atajo.Arguments = "-NoProfile -File `"$script`" -Project `"$proyecto`" -InstallExtensions -ApplyEditorSettings"
+$atajo.WorkingDirectory = $proyecto
+$atajo.Save()
+```
+
+#### 3. Arrancar y detener el servidor dentro del contenedor
+
+Una vez abierto Antigravity IDE conectado al contenedor (`/workspaces/augustohassel.github.io`), abrir una terminal integrada y ejecutar:
+
+```bash
+npm run dev       # Disponible en http://127.0.0.1:4321/ (/, /en/, /de/)
+```
+
+- **Cerrar el servidor**: presionar `Ctrl+C` en la terminal integrada.
+- **Validar compilación**: ejecutar `npm run build` dentro del contenedor.
+
+#### 4. Reconstruir el contenedor sin caché
+
+Cerrar la ventana remota antes de reconstruir. El script pedirá escribir `REBUILD` para confirmar (cancelar conserva el contenedor intacto):
+
+```powershell
+.\scripts\windows\Open-DevContainer.ps1 -Project $PWD.Path -InstallExtensions -ApplyEditorSettings -RebuildWithoutCache
+```
+
+#### 5. Diagnóstico rápido
+
+- Si el acceso directo falla y se cierra la ventana, ejecutar el comando de apertura directamente en PowerShell 7 para leer el diagnóstico y revisar **Show Antigravity Dev Containers Log**.
+- Si las extensiones ya aparecen instaladas en el contenedor pero no se activan, ejecutar **Developer: Reload Window**.
+- Si faltan dependencias (`node_modules`), revisar la salida de `postCreateCommand` y ejecutar `npm install` dentro del contenedor.
 
 ## Distribución Orgánica
 

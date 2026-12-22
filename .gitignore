@@ -5,6 +5,9 @@ dist/
 # Generated Reels / local video outputs
 reel-output/
 
+# Local tools (e.g. @devcontainers/cli)
+/local/
+
 # Dependencies
 node_modules/
 .pnpm-store/

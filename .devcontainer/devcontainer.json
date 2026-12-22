@@ -7,12 +7,7 @@
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "containerEnv": {
-    "GITHUB_PERSONAL_ACCESS_TOKEN": "${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}"
-  },
-  "mounts": [
-    "source=${localWorkspaceFolder}/../AgentToolkit/plugins,target=/home/node/.gemini/config/plugins,type=bind,consistency=cached"
-  ],
+  "runArgs": ["--publish=127.0.0.1:4321:4321"],
   "forwardPorts": [4321],
   "portsAttributes": {
     "4321": {
@@ -24,7 +19,10 @@
     "vscode": {
       "settings": {
         "editor.formatOnSave": true,
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "[astro]": {
+          "editor.defaultFormatter": "astro-build.astro-vscode"
+        }
       },
       "extensions": [
         "astro-build.astro-vscode",
