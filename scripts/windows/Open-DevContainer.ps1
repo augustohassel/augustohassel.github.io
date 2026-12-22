@@ -3,6 +3,7 @@
 [CmdletBinding(DefaultParameterSetName = 'Project')]
 param(
     [Parameter(Mandatory, ParameterSetName = 'Project')][string]$Project,
+    [Parameter(ParameterSetName = 'Project')][switch]$Rebuild,
     [Parameter(ParameterSetName = 'Project')][switch]$RebuildWithoutCache,
     [Parameter(ParameterSetName = 'Project')][switch]$InstallExtensions,
     [Parameter(ParameterSetName = 'Project')][switch]$ApplyEditorSettings,
@@ -144,13 +145,13 @@ if ($PSCmdlet.ParameterSetName -eq 'Project') {
     if ($InstallExtensions -or $ApplyEditorSettings) { $up += '--include-configuration' }
     if ($RebuildWithoutCache) {
         $up += '--build-no-cache'
-        if ($ids.Count) {
-            $short = $ids[0].Substring(0, 12)
-            if ((Read-Host "Se eliminara $short de $folder y sus cambios internos. Escribi REBUILD para continuar") -cne 'REBUILD') {
-                throw 'Reconstruccion cancelada.'
-            }
-            $up += '--remove-existing-container'
+    }
+    if (($Rebuild -or $RebuildWithoutCache) -and $ids.Count) {
+        $short = $ids[0].Substring(0, 12)
+        if ((Read-Host "Se eliminara $short de $folder y sus cambios internos. Escribi REBUILD para continuar") -cne 'REBUILD') {
+            throw 'Reconstruccion cancelada.'
         }
+        $up += '--remove-existing-container'
     }
 
     # Electron es una aplicacion grafica en Windows. Esperar su salida antes de leer el JSON.
