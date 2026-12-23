@@ -263,11 +263,17 @@ if (!$user -or $user -notmatch '^[a-z_][a-z0-9_-]*$|^\d+(:\d+)?$') {
 }
 $exec = @('exec', '--user', $user, $ContainerId)
 
-# En la primera conexion el IDE descarga su servidor de forma asincrona.
+# En la primera conexion el IDE extrae su servidor de forma asincrona.
+# Validar lock y ejecucion real para evitar ETXTBSY ("text file busy") en node.
 $serverOut = & docker.exe @exec sh -c '
-    dir="$HOME/.antigravity-ide-server/bin/$1"
+    base="$HOME/.antigravity-ide-server"
+    dir="$base/bin/$1"
+    lock="$base/.installation_lock"
     for i in $(seq 1 120); do
-        if test -x "$dir/bin/antigravity-ide-server" && test -x "$dir/node"; then
+        if test -x "$dir/bin/antigravity-ide-server" && test -x "$dir/node" &&
+            test -d "$dir/extensions" && test -f "$dir/product.json" &&
+            ( ! test -e "$lock" || ! command -v flock >/dev/null 2>&1 || flock -s -n "$lock" true >/dev/null 2>&1 ) &&
+            "$dir/bin/antigravity-ide-server" --version >/dev/null 2>&1; then
             echo "$dir"
             exit 0
         fi
