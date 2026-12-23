@@ -4,3 +4,6 @@
 # Ensure shell scripts always use LF line endings for Linux/Docker compatibility
 *.sh text eol=lf
 
+# Ensure Windows batch launchers always use CRLF line endings for cmd.exe compatibility
+*.cmd text eol=crlf
+
