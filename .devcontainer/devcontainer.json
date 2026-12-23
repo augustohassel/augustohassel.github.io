@@ -13,7 +13,7 @@
   "mounts": [
     "source=antigravity-plugins,target=/home/node/.gemini/config/plugins,type=volume"
   ],
-  "runArgs": ["--publish=127.0.0.1:4321:4321"],
+  "runArgs": ["--publish=127.0.0.1:4321:4321", "--shm-size=1g"],
   "forwardPorts": [4321],
   "portsAttributes": {
     "4321": {
@@ -39,5 +39,6 @@
     }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start-chrome.sh",
   "remoteUser": "node"
 }

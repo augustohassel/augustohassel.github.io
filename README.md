@@ -59,24 +59,20 @@ if ($LASTEXITCODE) { throw 'Fallo al extraer la CLI.' }
 
 #### 2. Abrir el blog en Antigravity IDE
 
-Con **Docker Desktop** activo en modo Linux y el puerto `127.0.0.1:4321` libre:
+Con **Docker Desktop** activo en modo Linux y el puerto `127.0.0.1:4321` libre, hacé doble clic en [`abrir-devcontainer.cmd`](abrir-devcontainer.cmd) en la raíz del repositorio (detecta automáticamente la carpeta actual y ejecuta [`scripts/windows/Open-DevContainer.ps1`](scripts/windows/Open-DevContainer.ps1) con `-InstallExtensions -ApplyEditorSettings`).
+
+También podés invocarlo desde PowerShell 7 (o pasarle flags como `-Rebuild` / `-RebuildWithoutCache`):
+
+```powershell
+.\abrir-devcontainer.cmd
+```
+
+O ejecutar el script de PowerShell directamente:
 
 ```powershell
 $proyecto = $PWD.Path
 $script = (Resolve-Path ./scripts/windows/Open-DevContainer.ps1).Path
 & $script -Project $proyecto -InstallExtensions -ApplyEditorSettings
-```
-
-Opcionalmente, crear un acceso directo en el Escritorio (paso manual):
-
-```powershell
-$destino = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Abrir Blog.lnk'
-if (Test-Path $destino) { throw 'Ya existe ese acceso directo.' }
-$atajo = (New-Object -ComObject WScript.Shell).CreateShortcut($destino)
-$atajo.TargetPath = Join-Path $PSHOME 'pwsh.exe'
-$atajo.Arguments = "-NoProfile -File `"$script`" -Project `"$proyecto`" -InstallExtensions -ApplyEditorSettings"
-$atajo.WorkingDirectory = $proyecto
-$atajo.Save()
 ```
 
 #### 3. Arrancar y detener el servidor dentro del contenedor
@@ -106,9 +102,20 @@ Cerrar la ventana remota antes de recrear o reconstruir. En ambos casos el scrip
   .\scripts\windows\Open-DevContainer.ps1 -Project $PWD.Path -InstallExtensions -ApplyEditorSettings -RebuildWithoutCache
   ```
 
-#### 5. Diagnóstico rápido
+#### 5. Navegador headless (`/browser`)
 
-- Si el acceso directo falla y se cierra la ventana, ejecutar el comando de apertura directamente en PowerShell 7 para leer el diagnóstico y revisar **Show Antigravity Dev Containers Log**.
+- [`.devcontainer/Dockerfile`](.devcontainer/Dockerfile) instala `google-chrome-stable` y `postStartCommand` ejecuta [`.devcontainer/start-chrome.sh`](.devcontainer/start-chrome.sh) automáticamente al iniciar el contenedor, dejando Chrome headless escuchando en `127.0.0.1:9222` con `~/.config/google-chrome/DevToolsActivePort` sincronizado.
+- Verificación rápida desde el contenedor:
+
+  ```bash
+  curl -sf http://127.0.0.1:9222/json/version
+  ```
+
+  Si no responde, relanzar manualmente con `bash .devcontainer/start-chrome.sh`.
+
+#### 6. Diagnóstico rápido
+
+- Si [`abrir-devcontainer.cmd`](abrir-devcontainer.cmd) falla, la ventana quedará pausada mostrando el error (también podés ejecutarlo desde PowerShell 7 y revisar **Show Antigravity Dev Containers Log**).
 - Si las extensiones ya aparecen instaladas en el contenedor pero no se activan, ejecutar **Developer: Reload Window**.
 - Si faltan dependencias (`node_modules`), revisar la salida de `postCreateCommand` y ejecutar `npm install` dentro del contenedor.
 
