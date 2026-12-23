@@ -106,7 +106,18 @@ Cerrar la ventana remota antes de recrear o reconstruir. En ambos casos el scrip
   .\scripts\windows\Open-DevContainer.ps1 -Project $PWD.Path -InstallExtensions -ApplyEditorSettings -RebuildWithoutCache
   ```
 
-#### 5. Diagnóstico rápido
+#### 5. Navegador headless (`/browser`)
+
+- [`.devcontainer/Dockerfile`](.devcontainer/Dockerfile) instala `google-chrome-stable` y `postStartCommand` ejecuta [`.devcontainer/start-chrome.sh`](.devcontainer/start-chrome.sh) automáticamente al iniciar el contenedor, dejando Chrome headless escuchando en `127.0.0.1:9222` con `~/.config/google-chrome/DevToolsActivePort` sincronizado.
+- Verificación rápida desde el contenedor:
+
+  ```bash
+  curl -sf http://127.0.0.1:9222/json/version
+  ```
+
+  Si no responde, relanzar manualmente con `bash .devcontainer/start-chrome.sh`.
+
+#### 6. Diagnóstico rápido
 
 - Si el acceso directo falla y se cierra la ventana, ejecutar el comando de apertura directamente en PowerShell 7 para leer el diagnóstico y revisar **Show Antigravity Dev Containers Log**.
 - Si las extensiones ya aparecen instaladas en el contenedor pero no se activan, ejecutar **Developer: Reload Window**.
